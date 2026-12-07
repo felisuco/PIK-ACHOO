@@ -114,7 +114,42 @@ KeyBindings apply_config(const ConfigFile& config, const std::string& path) {
   return bindings;
 }
 
+/** @return The name of a key to show in the game: the SDL name, in Spanish for the usual hit keys */
+std::string key_display_name(const SDL_Scancode key) {
+  switch (key) {
+    case SDL_SCANCODE_SPACE: return "Espacio";
+    case SDL_SCANCODE_RETURN: return "Enter";
+    case SDL_SCANCODE_KP_ENTER: return "Enter num.";
+    case SDL_SCANCODE_LSHIFT: return "Mayús izq.";
+    case SDL_SCANCODE_RSHIFT: return "Mayús der.";
+    case SDL_SCANCODE_LCTRL: return "Ctrl izq.";
+    case SDL_SCANCODE_RCTRL: return "Ctrl der.";
+    default: return SDL_GetScancodeName(key);
+  }
+}
+
+/** @return "Label: key / key" for a player's hit keys, or empty if both are unbound */
+std::string side_hint(const char* label, const PlayerKeys& keys) {
+  std::string names;
+  for (const SDL_Scancode key : {keys.hit, keys.hit_alt}) {
+    if (key == SDL_SCANCODE_UNKNOWN) {
+      continue;
+    }
+    names += (names.empty() ? "" : " / ") + key_display_name(key);
+  }
+  return names.empty() ? std::string{} : std::string(label) + ": " + names;
+}
+
 } // namespace
+
+std::string side_hint_text(const KeyBindings& bindings) {
+  const std::string left = side_hint("Izquierda", bindings.left);
+  const std::string right = side_hint("Derecha", bindings.right);
+  if (left.empty() || right.empty()) {
+    return left + right;
+  }
+  return left + "  —  " + right;
+}
 
 std::string controls_file_text(const KeyBindings& bindings) {
   std::string text =

@@ -29,7 +29,9 @@ JUSTGAMES.ES / FELISUCO on top of [Pikachu Volley - Revamped Edition](https://gi
 - **New music**: a new song in the main menu, and three new songs for the matches ("Volleyball Arcade", two
   versions, and "Volleyball Rally"), one of them chosen at random at the start of each match.
 - **Menus drawn with a font** instead of pictures, sharp at any resolution, with the new **PIK-ACHOO Volley** title.
-- **Credits** and **Exit** (Salir) in the main menu.
+- **Config**, **Credits** (Créditos) and **Exit** (Salir) in the main menu. Config opens the options menu (speed,
+  points and music), the same as **Esc**.
+- **Side hint**: with **1 Jugador** selected, the menu shows which key plays on each side (with your keys).
 
 The Revamped Edition it is based on features:
 - **Cross-platform support** using SDL3. Built and tested on Windows and Linux.
@@ -60,7 +62,9 @@ You can launch the game by clicking on the icon, or by running this in the termi
 - Classic Pikachu Volleyball gameplay
 - Keyboard controls for player input
 - Gamepad / controller support, with hot-plugging (play with a keyboard or a controller, or mix both)
-- AI opponent for single-player mode
+- AI opponent for single-player mode. Your side is the one of the key that confirms **1 Jugador**: the left player's
+  hit key (**Z** / **Space**) plays on the left, the right player's (**Enter**) on the right. The menu shows these keys
+  under the rows.
 - Network play against another computer (**En red** in the main menu): one player creates the game, the other joins
   it with the address shown on the host's screen. See [docs/NETWORKING.md](docs/NETWORKING.md).
 - Original sound effects, in stereo, and new music: one song for the main menu and three for the matches
@@ -98,7 +102,7 @@ You can launch the game by clicking on the icon, or by running this in the termi
 
 **Other:**
 - Both left and right player controls (keyboard or gamepad) can be used to navigate the menus.
-- The **Esc** key pauses the game and opens a menu to change the game options (speed, points, and music).
+- The **Esc** key pauses the game and opens a menu to change the game options (speed, points, and music). In the main menu, **Config** opens it too.
 - The **F3** key toggles a small panel that displays the current FPS, and the ping in a network game.
 - The **F11** key switches between a window and fullscreen. Run the game with `--fullscreen` to start in fullscreen.
   The game keeps its original proportions: on a wide (16:9) screen there are black bars at the sides.

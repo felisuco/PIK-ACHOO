@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <string>
 #include <utility>
 
 #include "SDL3_ttf/SDL_ttf.h"
@@ -28,14 +29,18 @@ public:
   MenuView &operator=(MenuView const&) = delete;
   MenuView &operator=(MenuView &&) = delete;
 
-  explicit MenuView(SDL_Renderer* renderer, SDL_Texture* sprite_sheet, TTF_Font* text_font) :
+  /**
+   * @param side_hint Line shown under the rows while "1 Jugador" is selected: which key picks each side
+   */
+  explicit MenuView(SDL_Renderer* renderer, SDL_Texture* sprite_sheet, TTF_Font* text_font,
+                    const std::string& side_hint) :
     View(renderer, sprite_sheet)
   {
     if (renderer_ == nullptr || text_font == nullptr) {
       return;
     }
     // The game mode rows are text, in the style of the original messages (yellow, red outline)
-    const std::array labels {txt::str_menu_1p, txt::str_menu_2p, txt::str_menu_network, txt::str_menu_credits,
+    const std::array labels {txt::str_menu_1p, txt::str_menu_2p, txt::str_menu_network, txt::str_menu_config, txt::str_menu_credits,
                             txt::str_menu_exit};
     for (std::size_t row = 0; row < labels.size(); ++row) {
       row_textures_[row] = load_outlined_text_texture(
@@ -49,6 +54,10 @@ public:
       text_color_tournament, text_color_tournament_outline, row_outline_px);
     tournament_bottom_ = load_outlined_text_texture(renderer_, text_font, txt::str_tournament_bottom,
       text_color_tournament, text_color_tournament_outline, row_outline_px);
+    if (!side_hint.empty()) {
+      side_hint_ = load_outlined_text_texture(
+        renderer_, text_font, side_hint, text_color_hint, text_color_hint_outline, row_outline_px);
+    }
   }
 
   /**
@@ -120,6 +129,8 @@ private:
   SDL_Texture_ptr title_bottom_ {nullptr, SDL_DestroyTexture};
   SDL_Texture_ptr tournament_top_ {nullptr, SDL_DestroyTexture};
   SDL_Texture_ptr tournament_bottom_ {nullptr, SDL_DestroyTexture};
+  // Which key picks each side in single player (empty if no key is bound)
+  SDL_Texture_ptr side_hint_ {nullptr, SDL_DestroyTexture};
   // The game mode rows (text), one per MenuPlayerSelection
   constexpr static std::size_t row_count {std::to_underlying(MenuPlayerSelection::Exit) + 1};
   // Outline of the rows' text, in rendered pixels: about one pixel of the font (text_font_size / 8)
@@ -127,7 +138,7 @@ private:
   std::array<SDL_Texture_ptr, row_count> row_textures_ {
     SDL_Texture_ptr{nullptr, SDL_DestroyTexture}, SDL_Texture_ptr{nullptr, SDL_DestroyTexture},
     SDL_Texture_ptr{nullptr, SDL_DestroyTexture}, SDL_Texture_ptr{nullptr, SDL_DestroyTexture},
-    SDL_Texture_ptr{nullptr, SDL_DestroyTexture}};
+    SDL_Texture_ptr{nullptr, SDL_DestroyTexture}, SDL_Texture_ptr{nullptr, SDL_DestroyTexture}};
   // Offset for the sitting pikachu background sprites
   int background_offset_ {0};
   float pika_background_alpha_ {0.0};
@@ -256,8 +267,8 @@ private:
       return;
     }
     // Rows are placed by their centre. They fit below the title, also with the selected one at its biggest.
-    constexpr float first_row_center_y = 178;
-    constexpr float row_space = 24;
+    constexpr float first_row_center_y = 176;
+    constexpr float row_space = 20;
     // Scale of the rendered text: capitals 13 pixels high (the font's are 28 at text_font_size)
     constexpr float text_scale = 13.0f / 28.0f;
 
@@ -285,6 +296,22 @@ private:
         .h = h,
       };
       SDL_RenderTexture(renderer_, texture, nullptr, &dst);
+    }
+
+    // In single player, the side is the one of the key that confirms: say which keys those are
+    if (selection_ == MenuPlayerSelection::SinglePlayer && side_hint_) {
+      constexpr float hint_h = 11;
+      constexpr float max_w = screen_width - 16;
+      const float scale = std::min(hint_h / static_cast<float>(side_hint_->h),
+                                   max_w / static_cast<float>(side_hint_->w));
+      const float w = static_cast<float>(side_hint_->w) * scale;
+      const SDL_FRect dst {
+        .x = screen_h_width - w / 2,
+        .y = screen_height - 16,
+        .w = w,
+        .h = static_cast<float>(side_hint_->h) * scale,
+      };
+      SDL_RenderTexture(renderer_, side_hint_.get(), nullptr, &dst);
     }
   }
 

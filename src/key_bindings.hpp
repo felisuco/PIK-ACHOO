@@ -61,6 +61,13 @@ struct KeyBindings {
  */
 KeyBindings load_key_bindings();
 
+/**
+ * @return The line under "1 Jugador" in the main menu, which tells the side each player's hit key chooses, with the
+ *         current keys (e.g. "Izquierda: Z / Espacio  —  Derecha: Enter / Enter num."). A side whose hit keys are
+ *         both unbound is left out.
+ */
+std::string side_hint_text(const KeyBindings& bindings);
+
 /** @return The text of a controls.ini file with the given bindings (and comments that explain it) */
 std::string controls_file_text(const KeyBindings& bindings);
 
