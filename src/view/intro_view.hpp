@@ -11,10 +11,14 @@ namespace pika::view {
 class IntroView final : public View {
 
 public:
+// Frames of each fade (in and out) of the intro screens
+constexpr static unsigned int fade_frames = 12;
 // First screen: the JustGames logo (fade in, shown, fade out)
-constexpr static unsigned int logo_frames = 110;
-// Total number of frames to render the intro: the logo, then the original screen (165 frames)
-constexpr static unsigned int max_frames = logo_frames + 165;
+constexpr static unsigned int logo_frames = 55;
+// Second screen: the original one (half as long as in the original game)
+constexpr static unsigned int original_frames = 83;
+// Total number of frames to render the intro: the logo, then the original screen
+constexpr static unsigned int max_frames = logo_frames + original_frames;
 
 private:
 // Fixed sprite positions
@@ -64,10 +68,10 @@ public:
         .h = logo_h,
       };
       SDL_RenderTexture(renderer_, justgames_logo_, nullptr, &logo_dst);
-      if (frame_counter <= 25) {
-        fade_in(1.0f / 25);
-      } else if (frame_counter > logo_frames - 25) {
-        fade_out(1.0f / 25);
+      if (frame_counter <= fade_frames) {
+        fade_in(1.0f / fade_frames);
+      } else if (frame_counter > logo_frames - fade_frames) {
+        fade_out(1.0f / fade_frames);
       }
       return;
     }
@@ -81,11 +85,11 @@ public:
       renderer_, sprite_sheet_, &sprite::msg_init_mark_mlp, &mlp_dst);
 
     // Apply fade-in and fade-out effects
-    if (frame <= 25) {
-      fade_in(1.0f / 25);
+    if (frame <= fade_frames) {
+      fade_in(1.0f / fade_frames);
     }
-    else if (frame > 100) {
-      fade_out(1.0f / 25);
+    else if (frame > original_frames - 2 * fade_frames) {
+      fade_out(1.0f / fade_frames);
     }
   }
 
