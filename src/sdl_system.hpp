@@ -50,6 +50,14 @@ public:
    */
   [[nodiscard]] SDL_Texture* get_sprite_sheet() const { return sprite_sheet_.get(); }
 
+  /**
+   * Switch between a window and fullscreen (at the desktop resolution). The mouse pointer is hidden in fullscreen.
+   * Failures are only logged: the game keeps its current mode.
+   */
+  void set_fullscreen(bool fullscreen);
+  /** @return True if the window is fullscreen */
+  [[nodiscard]] bool is_fullscreen() const;
+
 private:
   SDL_Window_ptr window_ {nullptr, SDL_DestroyWindow};
   SDL_Renderer_ptr renderer_ {nullptr, SDL_DestroyRenderer};

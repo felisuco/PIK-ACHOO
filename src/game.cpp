@@ -20,6 +20,7 @@ namespace keys {
 
 constexpr SDL_Scancode menu_toggle = SDL_SCANCODE_ESCAPE;
 constexpr SDL_Scancode fps_toggle = SDL_SCANCODE_F3;
+constexpr SDL_Scancode fullscreen_toggle = SDL_SCANCODE_F11;
 // Deletes the last character of a typed text (it repeats while held)
 constexpr SDL_Scancode erase = SDL_SCANCODE_BACKSPACE;
 
@@ -67,7 +68,10 @@ constexpr bool is_address_char(const char c) {
 } // namespace
 
 
-Game::Game(const std::optional<net::NetConfig>& net_config) {
+Game::Game(const std::optional<net::NetConfig>& net_config, const bool fullscreen) {
+  if (fullscreen) {
+    sdl_sys_.set_fullscreen(true);
+  }
   intro_view_ = std::make_unique<view::IntroView>(
     sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet());
   menu_view_ = std::make_unique<view::MenuView>(
@@ -147,6 +151,11 @@ void Game::step() {
   }
   // Then apply the simulation input of this frame
   apply_tick_input(tick);
+
+  // Start the frame black over the whole window: the bars beside the game (on wider screens) are not drawn by any
+  // view, and must not keep old contents
+  SDL_SetRenderDrawColor(sdl_sys_.get_renderer(), 0x00, 0x00, 0x00, 0xFF);
+  SDL_RenderClear(sdl_sys_.get_renderer());
 
   switch (state_) {
   case GameState::Intro:
@@ -268,6 +277,11 @@ TickInput Game::compile_events() {
         }
         if (key == keys::fps_toggle) {
           enable_stats_ = !enable_stats_;
+          continue;
+        }
+        if (key == keys::fullscreen_toggle) {
+          // Local only, like the stats: it's not part of the simulation input
+          sdl_sys_.set_fullscreen(!sdl_sys_.is_fullscreen());
           continue;
         }
         if (key == keys::erase) {

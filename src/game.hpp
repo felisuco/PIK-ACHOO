@@ -30,8 +30,9 @@ class Game {
 public:
   /**
    * @param net_config Settings to host or join a network game. Empty for a local game.
+   * @param fullscreen Start in fullscreen (F11 switches it during the game)
    */
-  explicit Game(const std::optional<net::NetConfig>& net_config = std::nullopt);
+  explicit Game(const std::optional<net::NetConfig>& net_config = std::nullopt, bool fullscreen = false);
   ~Game();
 
   Game(Game const&) = delete;

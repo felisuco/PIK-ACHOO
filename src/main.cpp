@@ -75,6 +75,9 @@ std::optional<pika::net::NetConfig> parse_net_options(const int argc, char** arg
     std::optional<pika::FieldSide> side;
     for (int i = 1; i < argc; ++i) {
         const std::string_view option = argv[i];
+        if (option == "--fullscreen") {
+            continue;  // Not a network option: read in SDL_AppInit
+        }
         if (option != "--host" && option != "--join" && option != "--delay" && option != "--side") {
             SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Ignoring unknown option '%s'", argv[i]);
             continue;
@@ -158,7 +161,12 @@ SDL_AppResult SDL_AppInit(void **appstate,
     #endif
     // Create a Game object that will be passed back to each callback.
     return run_guarded("The game could not start", [appstate, argc, argv] {
-        *appstate = new pika::Game(parse_net_options(argc, argv));
+        // --fullscreen: start in fullscreen (F11 switches it during the game)
+        bool fullscreen = false;
+        for (int i = 1; i < argc; ++i) {
+            fullscreen = fullscreen || std::string_view(argv[i]) == "--fullscreen";
+        }
+        *appstate = new pika::Game(parse_net_options(argc, argv), fullscreen);
         return SDL_APP_CONTINUE;
     });
 }

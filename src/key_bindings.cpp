@@ -122,7 +122,7 @@ std::string controls_file_text(const KeyBindings& bindings) {
     "# Change a key by writing its name after the '=': letters (A, B...), digits, Space, Return, Tab,\n"
     "# Left, Right, Up, Down, Left Shift, Right Ctrl, Keypad 0-9, Keypad Enter... (SDL key names).\n"
     "# Write 'none' to leave an action without a key. Delete this file to get the default keys back.\n"
-    "# Esc (pause), F3 (stats) and Backspace are fixed. Gamepads don't use this file.\n"
+    "# Esc (pause), F3 (stats), F11 (fullscreen) and Backspace are fixed. Gamepads don't use this file.\n"
     "# p1 is the left player, p2 the right one. The keys of both players also move through the menus.\n";
   bool left_player = true;
   for (const Action& action : actions) {

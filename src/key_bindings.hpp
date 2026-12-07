@@ -20,7 +20,7 @@ struct PlayerKeys {
 /**
  * The keyboard keys of both players, read from the controls file (see load_key_bindings).
  * The defaults are the original ones: RDFG + Z/Space on the left, arrows + Enter/Numpad Enter on the right.
- * Esc (pause), F3 (stats) and Backspace (erase a typed character) are fixed: they are not in the file.
+ * Esc (pause), F3 (stats), F11 (fullscreen) and Backspace (erase a typed character) are fixed: not in the file.
  */
 struct KeyBindings {
   PlayerKeys left {
