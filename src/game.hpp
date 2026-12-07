@@ -18,6 +18,7 @@
 #include "view/network_menu_view.hpp"
 #include "view/credits_view.hpp"
 #include "view/controls_view.hpp"
+#include "view/side_select_view.hpp"
 #include "sdl_system.hpp"
 #include "key_bindings.hpp"
 #include "settings.hpp"
@@ -88,6 +89,11 @@ private:
   std::unique_ptr<view::NetworkMenuView> network_menu_view_ {nullptr};
   std::unique_ptr<view::CreditsView> credits_view_ {nullptr};
   std::unique_ptr<view::ControlsView> controls_view_ {nullptr};
+  std::unique_ptr<view::SideSelectView> side_select_view_ {nullptr};
+  // Single player: the side chosen, and whether the match is a single player one (then the keys and gamepads of
+  // both sides move the human player, see apply_tick_input)
+  FieldSide side_select_ {FieldSide::Left};
+  bool single_player_ {false};
   // Controls menu (over the options menu): open, its selected row, the player whose keys it shows, and whether it
   // waits for a new key (captured_key_ gets the next key pressed, see compile_events)
   bool controls_menu_open_ {false};
@@ -349,6 +355,11 @@ private:
    * @param tick This frame's input (Esc is its pause toggle)
    */
   void credits_state(const TickInput& tick);
+  /**
+   * Single player: choose the side of the field (left/right), then Enter starts the match. Esc goes back.
+   * @param tick This frame's input (Esc is its pause toggle)
+   */
+  void side_select_state(const TickInput& tick);
   /** Go to the network menu, over the main menu */
   void enter_network_menu();
   /** Turn the text input on or off (an on-screen keyboard may come with it) */

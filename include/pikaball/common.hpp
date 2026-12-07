@@ -119,9 +119,11 @@ inline constexpr Text str_match_start {"¡Empezamos!", "Start!", "スタート!"
 inline constexpr Text str_match_ready {"¿Listos?", "Ready?", "Ready?", "Ready?"};
 inline constexpr Text str_match_end {"¡Fin del partido!", "Game set!", "ゲームセット!", "게임 셋!"};
 
-// Side hint of the main menu (with the hit keys of each side)
-inline constexpr Text str_hint_left {"Izquierda", "Left", "左", "왼쪽"};
-inline constexpr Text str_hint_right {"Derecha", "Right", "右", "오른쪽"};
+// Side of the field in a single player game (its values are str_net_left and str_net_right)
+inline constexpr Text str_side_title {"¿En qué lado juegas?", "Which side do you play on?", "どちらのサイドでプレイ?",
+                                      "어느 쪽에서 플레이할까요?"};
+inline constexpr Text str_side_help {"Enter: jugar   Esc: volver", "Enter: play   Esc: back", "Enter: プレイ   Esc: 戻る",
+                                     "Enter: 플레이   Esc: 뒤로"};
 
 // Network game
 inline constexpr Text str_net_waiting {"Esperando a otro jugador", "Waiting for another player", "対戦相手を待っています", "상대를 기다리는 중"};

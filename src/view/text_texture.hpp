@@ -17,9 +17,6 @@ constexpr SDL_Color text_color_selected {255, 0, 0, 255};
 // Main menu rows, like the original messages: yellow with a red outline
 constexpr SDL_Color text_color_menu {255, 255, 0, 255};
 constexpr SDL_Color text_color_menu_outline {255, 0, 0, 255};
-// Help line in the main menu: white with a black outline
-constexpr SDL_Color text_color_hint {255, 255, 255, 255};
-constexpr SDL_Color text_color_hint_outline {0, 0, 0, 255};
 // "Ready?" of each round: red with a yellow outline, like the original message
 constexpr SDL_Color text_color_ready {255, 0, 0, 255};
 constexpr SDL_Color text_color_ready_outline {255, 255, 0, 255};

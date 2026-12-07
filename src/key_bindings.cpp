@@ -128,18 +128,6 @@ KeyBindings apply_config(const ConfigFile& config, const std::string& path) {
   return bindings;
 }
 
-/** @return "Label: key / key" for a player's hit keys, or empty if both are unbound */
-std::string side_hint(const char* label, const PlayerKeys& keys) {
-  std::string names;
-  for (const SDL_Scancode key : {keys.hit, keys.hit_alt}) {
-    if (key == SDL_SCANCODE_UNKNOWN) {
-      continue;
-    }
-    names += (names.empty() ? "" : " / ") + key_display_name(key);
-  }
-  return names.empty() ? std::string{} : std::string(label) + ": " + names;
-}
-
 } // namespace
 
 std::string key_display_name(const SDL_Scancode key) {
@@ -181,15 +169,6 @@ bool save_key_bindings(const KeyBindings& bindings) {
   }
   SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "Saved the controls to %s", path.c_str());
   return true;
-}
-
-std::string side_hint_text(const KeyBindings& bindings) {
-  const std::string left = side_hint(txt::str_hint_left.c_str(), bindings.left);
-  const std::string right = side_hint(txt::str_hint_right.c_str(), bindings.right);
-  if (left.empty() || right.empty()) {
-    return left + right;
-  }
-  return left + "  —  " + right;
 }
 
 std::string controls_file_text(const KeyBindings& bindings) {

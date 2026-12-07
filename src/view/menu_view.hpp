@@ -29,11 +29,8 @@ public:
   MenuView &operator=(MenuView const&) = delete;
   MenuView &operator=(MenuView &&) = delete;
 
-  /**
-   * @param side_hint Line shown under the rows while "1 Jugador" is selected: which key picks each side
-   */
   explicit MenuView(SDL_Renderer* renderer, SDL_Texture* sprite_sheet, TTF_Font* text_font,
-                    const std::string& side_hint, SDL_Texture* lemon_tile = nullptr) :
+                    SDL_Texture* lemon_tile = nullptr) :
     View(renderer, sprite_sheet),
     lemon_tile_(lemon_tile)
   {
@@ -55,17 +52,6 @@ public:
       text_color_tournament, text_color_tournament_outline, row_outline_px);
     tournament_bottom_ = load_outlined_text_texture(renderer_, text_font, txt::str_tournament_bottom,
       text_color_tournament, text_color_tournament_outline, row_outline_px);
-    text_font_ = text_font;
-    set_side_hint(side_hint);
-  }
-
-  /** Change the line shown under the rows while "1 Jugador" is selected (after the keys change) */
-  void set_side_hint(const std::string& side_hint) {
-    side_hint_.reset();
-    if (!side_hint.empty() && renderer_ != nullptr && text_font_ != nullptr) {
-      side_hint_ = render_outlined_text_texture(
-        renderer_, text_font_, side_hint, text_color_hint, text_color_hint_outline, row_outline_px);
-    }
   }
 
   /**
@@ -137,11 +123,8 @@ private:
   SDL_Texture_ptr title_bottom_ {nullptr, SDL_DestroyTexture};
   SDL_Texture_ptr tournament_top_ {nullptr, SDL_DestroyTexture};
   SDL_Texture_ptr tournament_bottom_ {nullptr, SDL_DestroyTexture};
-  TTF_Font* text_font_ {nullptr};
   // Lemon tile of the background (not owned; null: only pikachus)
   SDL_Texture* lemon_tile_ {nullptr};
-  // Which key picks each side in single player (empty if no key is bound)
-  SDL_Texture_ptr side_hint_ {nullptr, SDL_DestroyTexture};
   // The game mode rows (text), one per MenuPlayerSelection
   constexpr static std::size_t row_count {std::to_underlying(MenuPlayerSelection::Exit) + 1};
   // Outline of the rows' text, in rendered pixels: about one pixel of the font (text_font_size / 8)
@@ -307,22 +290,6 @@ private:
         .h = h,
       };
       SDL_RenderTexture(renderer_, texture, nullptr, &dst);
-    }
-
-    // In single player, the side is the one of the key that confirms: say which keys those are
-    if (selection_ == MenuPlayerSelection::SinglePlayer && side_hint_) {
-      constexpr float hint_h = 11;
-      constexpr float max_w = screen_width - 16;
-      const float scale = std::min(hint_h / static_cast<float>(side_hint_->h),
-                                   max_w / static_cast<float>(side_hint_->w));
-      const float w = static_cast<float>(side_hint_->w) * scale;
-      const SDL_FRect dst {
-        .x = screen_h_width - w / 2,
-        .y = screen_height - 16,
-        .w = w,
-        .h = static_cast<float>(side_hint_->h) * scale,
-      };
-      SDL_RenderTexture(renderer_, side_hint_.get(), nullptr, &dst);
     }
   }
 

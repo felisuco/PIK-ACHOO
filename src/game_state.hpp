@@ -13,6 +13,7 @@ enum class GameState {
   NetworkNotice,   // Network game over: a message (the other machine left), then the intro
   NetworkMenu,     // Menu of the network game: host or join, and their options
   Credits,         // The credits, over the main menu
+  SideSelect,      // Single player: the side of the field to play on, over the main menu
 };
 
 /** Menu sub-states */

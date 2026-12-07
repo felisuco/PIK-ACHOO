@@ -97,13 +97,6 @@ bool save_key_bindings(const KeyBindings& bindings);
 /** @return The name of a key to show in the game, in the current language (its SDL name, in Spanish for some keys) */
 std::string key_display_name(SDL_Scancode key);
 
-/**
- * @return The line under "1 Jugador" in the main menu, which tells the side each player's hit key chooses, with the
- *         current keys (e.g. "Izquierda: Z / Espacio  —  Derecha: Enter / Enter num."). A side whose hit keys are
- *         both unbound is left out.
- */
-std::string side_hint_text(const KeyBindings& bindings);
-
 /** @return The text of a controls.ini file with the given bindings (and comments that explain it) */
 std::string controls_file_text(const KeyBindings& bindings);
 

@@ -38,7 +38,8 @@ JUSTGAMES.ES / FELISUCO a partir de [Pikachu Volley - Revamped Edition](https://
 * **Intro nueva**: el juego arranca con el logo de [JustGames](https://www.justgames.es) (y su web) y el de CTM,
   nuestro clan de LAN parties (Chimuelos Taxidermistas en Motonieve), antes de la pantalla de inicio original.
 * **Limones en el menú principal**: el fondo es un damero del pikachu sentado y un limón en pixel art.
-* **Aviso del lado**: con **1 Jugador** marcado, el menú muestra qué tecla juega en cada lado (con tus teclas).
+* **Menú del lado en un jugador**: eliges el lado del campo (izquierda o derecha) antes de la partida, y juegas con
+  cualquier teclado o mando.
 
 La Revamped Edition en la que se basa incluye:
 * **Soporte multiplataforma** usando SDL3. Compilado y probado en Windows y Linux.
@@ -76,9 +77,8 @@ flatpak run io.github.butakus.pikaball
 * Jugabilidad clásica del *Pikachu Volleyball*.
 * Control de los jugadores por teclado.
 * Soporte de mando / gamepad, con conexión en caliente (juega con teclado o mando, o mezcla ambos).
-* Modo de un solo jugador contra oponente IA. Juegas en el lado de la tecla con la que confirmas **1 Jugador**: la de
-  golpe del jugador izquierdo (**Z** / **Espacio**) para jugar a la izquierda, la del derecho (**Enter**) para jugar a la
-  derecha. El menú muestra esas teclas debajo de las opciones.
+* Modo de un solo jugador contra oponente IA. Tras **1 Jugador**, un menú pregunta en qué lado del campo juegas
+  (izquierda o derecha); puedes jugar con las teclas de cualquiera de los dos jugadores o con un mando.
 * Partidas en red contra otro ordenador (**En red** en el menú principal): un jugador crea la partida y el otro se une
   con la dirección que aparece en la pantalla del anfitrión. Ver [docs/NETWORKING.md](docs/NETWORKING.md).
 * Efectos de sonido originales, en estéreo, y música nueva: una canción para el menú principal y tres para las partidas.
@@ -119,7 +119,7 @@ flatpak run io.github.butakus.pikaball
 * Movimiento: **cruceta (D-pad)** o **stick izquierdo**
 * Golpe / confirmar: botón inferior (**A** / **Cruz**) o botón derecho (**B** / **Círculo**)
 * Pausa / menú de opciones: **Start**
-* La entrada de un mando se combina con el teclado de su lado, así que puedes jugar con cualquiera de los dos (útil para elegir lado en un jugador: golpea con el mando para jugar en su lado).
+* La entrada de un mando se combina con el teclado de su lado, así que puedes jugar con cualquiera de los dos.
 
 **Otros:**
 

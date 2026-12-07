@@ -57,6 +57,24 @@ constexpr E step_option(const E value, const int delta) {
   return static_cast<E>(std::clamp(std::to_underlying(value) + delta, 0, option_count<E> - 1));
 }
 
+/** @return One direction from two inputs: the one that isn't None, or None if they disagree */
+template <typename D>
+constexpr D merge_direction(const D a, const D b) {
+  if (a == D::None) {
+    return b;
+  }
+  return (b == D::None || b == a) ? a : D::None;
+}
+
+/** @return The input of a player that uses both sides' keys (and gamepads) at once */
+constexpr PlayerInput merge_inputs(const PlayerInput& a, const PlayerInput& b) {
+  return {
+    .direction_x = merge_direction(a.direction_x, b.direction_x),
+    .direction_y = merge_direction(a.direction_y, b.direction_y),
+    .power_hit = a.power_hit || b.power_hit,
+  };
+}
+
 // Longest address the guest can type ("255.255.255.255:65535")
 constexpr std::size_t max_address_length {21};
 
@@ -156,6 +174,9 @@ void Game::step() {
     break;
   case GameState::Credits:
     credits_state(tick);
+    break;
+  case GameState::SideSelect:
+    side_select_state(tick);
     break;
   }
 
@@ -406,7 +427,15 @@ void Game::apply_tick_input(const TickInput& tick) {
   if (tick.pause_toggle && (state_ == GameState::Menu || state_ == GameState::NetworkRematch)) {
     pause_ = !pause_;
   }
-  // Pass the player inputs to the controllers
+  // Pass the player inputs to the controllers.
+  // In a single player match the human plays with either side's keys (or gamepad), on the side they chose: both
+  // inputs go to both controllers (the computer's ignores them).
+  if (single_player_ && state_ == GameState::VolleyGame && !network_match_) {
+    const PlayerInput both = merge_inputs(tick.left, tick.right);
+    controller_left_->on_local_input(both);
+    controller_right_->on_local_input(both);
+    return;
+  }
   controller_left_->on_local_input(tick.left);
   controller_right_->on_local_input(tick.right);
 }
@@ -708,6 +737,37 @@ void Game::leave_local_match() {
   menu_state_ = MenuState::Menu;
   menu_view_->change_selection(player_selection_);
   frame_counter_ = view::MenuView::start_frames + 1;
+}
+
+void Game::side_select_state(const TickInput& tick) {
+  menu_view_->render(frame_counter_);
+  // Esc goes back to the main menu
+  if (tick.pause_toggle) {
+    state_ = GameState::Menu;
+    sdl_sys_.get_sound()->pi();
+    return;
+  }
+  if (menu_input_.left) {
+    side_select_ = FieldSide::Left;
+  } else if (menu_input_.right) {
+    side_select_ = FieldSide::Right;
+  }
+  side_select_view_->select_side(side_select_ == FieldSide::Left);
+  side_select_view_->render();
+
+  // Enter: the human on the chosen side, the computer on the other one, and the main menu fades out to the match
+  if (menu_input_.enter) {
+    const bool left = side_select_ == FieldSide::Left;
+    controller_left_ = left ? std::unique_ptr<PlayerController>(std::make_unique<KeyboardController>(FieldSide::Left))
+                            : std::make_unique<ComputerController>(FieldSide::Left);
+    controller_right_ = left ? std::unique_ptr<PlayerController>(std::make_unique<ComputerController>(FieldSide::Right))
+                             : std::make_unique<KeyboardController>(FieldSide::Right);
+    single_player_ = true;
+    state_ = GameState::Menu;
+    menu_state_ = MenuState::FadeOut;
+    menu_view_->set_state(menu_state_);
+    sdl_sys_.get_sound()->pikachu();
+  }
 }
 
 void Game::credits_state(const TickInput& tick) {
@@ -1124,24 +1184,19 @@ void Game::menu_state() {
       return;
     }
 
-    // Process input to check if the game must start
-    if (menu_input_.enter) {
-      // Create the proper player controllers according to menu selection
-      if (player_selection_ == MenuPlayerSelection::MultiPlayer) {
-        controller_left_ = std::make_unique<KeyboardController>(FieldSide::Left);
-        controller_right_ = std::make_unique<KeyboardController>(FieldSide::Right);
-      } else if (player_selection_ == MenuPlayerSelection::SinglePlayer) {
-        // The human plays on the side whose Enter key was pressed
-        // (enter = enter_left | enter_right)
-        SDL_assert(menu_input_.enter_left || menu_input_.enter_right);
-        if (menu_input_.enter_left) {
-          controller_left_ = std::make_unique<KeyboardController>(FieldSide::Left);
-          controller_right_ = std::make_unique<ComputerController>(FieldSide::Right);
-        } else {
-          controller_left_ = std::make_unique<ComputerController>(FieldSide::Left);
-          controller_right_ = std::make_unique<KeyboardController>(FieldSide::Right);
-        }
-      }
+    // Single player: first, the side of the field (the one of the key that confirmed, to start with)
+    if (menu_input_.enter && player_selection_ == MenuPlayerSelection::SinglePlayer) {
+      side_select_ = menu_input_.enter_right ? FieldSide::Right : FieldSide::Left;
+      state_ = GameState::SideSelect;
+      sdl_sys_.get_sound()->pi();
+      return;
+    }
+
+    // Two players: the match starts
+    if (menu_input_.enter && player_selection_ == MenuPlayerSelection::MultiPlayer) {
+      controller_left_ = std::make_unique<KeyboardController>(FieldSide::Left);
+      controller_right_ = std::make_unique<KeyboardController>(FieldSide::Right);
+      single_player_ = false;
       menu_state_ = MenuState::FadeOut;
       menu_view_->set_state(menu_state_);
       sdl_sys_.get_sound()->pikachu();
@@ -1162,7 +1217,7 @@ void Game::update_menu_music() {
   // A match has the game's music (enter_volley_game); the screens after a network match have none, as before.
   const bool in_menus = state_ == GameState::Intro || state_ == GameState::Menu ||
                         state_ == GameState::NetworkMenu || state_ == GameState::NetworkWaiting ||
-                        state_ == GameState::Credits;
+                        state_ == GameState::Credits || state_ == GameState::SideSelect;
   const bool wanted = in_menus && music_opt_select_ == OnOffSelection::On;
   if (wanted == menu_music_on_) {
     return;
@@ -1288,7 +1343,6 @@ void Game::controls_menu_state() {
   const auto row_count = static_cast<int>(ControlsView::row_count);
   const auto save = [this] {
     save_key_bindings(key_bindings_);
-    menu_view_->set_side_hint(side_hint_text(key_bindings_));
   };
 
   if (capturing_key_) {
@@ -1452,9 +1506,10 @@ void Game::create_text_views() {
   SDL_Texture* sprites = sdl_sys_.get_sprite_sheet();
   TTF_Font* font = sdl_sys_.get_font();
   menu_view_ = std::make_unique<view::MenuView>(
-    renderer, sprites, font, side_hint_text(key_bindings_), sdl_sys_.get_lemon_tile());
+    renderer, sprites, font, sdl_sys_.get_lemon_tile());
   controls_view_ = std::make_unique<view::ControlsView>(renderer, sprites, font);
   credits_view_ = std::make_unique<view::CreditsView>(renderer, sprites, font);
+  side_select_view_ = std::make_unique<view::SideSelectView>(renderer, sprites, font);
   options_view_ = std::make_unique<view::OptionsView>(renderer, sprites, font);
   stats_view_ = std::make_unique<view::StatsView>(renderer, sprites, font);
   message_view_ = std::make_unique<view::MessageView>(renderer, sprites, font);
