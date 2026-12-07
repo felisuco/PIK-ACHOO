@@ -12,8 +12,8 @@ namespace pika {
  * The keys are in controls.ini (see key_bindings.hpp).
  */
 struct Settings {
-  // Start in fullscreen (Config > Pantalla, or F11 during the game). --fullscreen also starts in fullscreen.
-  bool fullscreen {false};
+  // Start in fullscreen (the default), or in a window: Config > Pantalla, or F11 during the game
+  bool fullscreen {true};
   // Language of the texts (Config > Idioma). None: the system's (see system_language).
   std::optional<txt::Language> language {};
 };

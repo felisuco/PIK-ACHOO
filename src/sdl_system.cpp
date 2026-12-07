@@ -4,6 +4,7 @@
 #include "view/text_texture.hpp"
 
 #include <algorithm>
+#include <utility>
 
 namespace pika {
 
@@ -143,18 +144,22 @@ void SDLSystem::load_sprite_sheet() {
     SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Could not load '%s': %s", lemon_tile_filename, SDL_GetError());
   }
 
-  // The JustGames logo: if it can't be loaded, the intro goes without it
-  if (SDL_Surface* logo_surface = SDL_LoadPNG_IO(load_resource(justgames_logo_filename), true)) {
-    justgames_logo_.reset(SDL_CreateTextureFromSurface(renderer_.get(), logo_surface));
-    SDL_DestroySurface(logo_surface);
-  } else {
-    SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Could not load '%s': %s", justgames_logo_filename, SDL_GetError());
+  // The logos of the intro: if one can't be loaded, the intro goes without it
+  for (auto [texture, filename] : {std::pair{&justgames_logo_, justgames_logo_filename},
+                                   std::pair{&ctm_logo_, ctm_logo_filename}}) {
+    if (SDL_Surface* logo_surface = SDL_LoadPNG_IO(load_resource(filename), true)) {
+      texture->reset(SDL_CreateTextureFromSurface(renderer_.get(), logo_surface));
+      SDL_DestroySurface(logo_surface);
+    } else {
+      SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Could not load '%s': %s", filename, SDL_GetError());
+    }
   }
 }
 
 void SDLSystem::shutdown() noexcept {
   // Reverse creation order
   lemon_tile_.reset();
+  ctm_logo_.reset();
   justgames_logo_.reset();
   sprite_sheet_.reset();
   text_font_.reset();

@@ -35,8 +35,8 @@ JUSTGAMES.ES / FELISUCO a partir de [Pikachu Volley - Revamped Edition](https://
   música, pantalla completa o ventana, idioma y controles), igual que **Esc**.
 * **Español, inglés, japonés y coreano**: **Idioma** en el menú de opciones (ES / EN / JP / KR). La primera vez el
   juego usa el idioma del sistema (español si no es ninguno de los cuatro) y luego recuerda lo elegido (en `settings.ini`).
-* **Intro de JustGames**: el juego arranca con el logo de [JustGames](https://www.justgames.es), antes de la pantalla
-  de inicio original.
+* **Intro nueva**: el juego arranca con el logo de [JustGames](https://www.justgames.es) (y su web) y el de CTM,
+  nuestro clan de LAN parties (Chimuelos Taxidermistas en Motonieve), antes de la pantalla de inicio original.
 * **Limones en el menú principal**: el fondo es un damero del pikachu sentado y un limón en pixel art.
 * **Aviso del lado**: con **1 Jugador** marcado, el menú muestra qué tecla juega en cada lado (con tus teclas).
 
@@ -126,8 +126,8 @@ flatpak run io.github.butakus.pikaball
 * Los controles de ambos jugadores (teclado o mando) se pueden usar para navegar por los menús.
 * La tecla **Esc** pausa el juego y abre un menú para cambiar las opciones del juego (velocidad, puntos y música). En el menú principal también lo abre **Config**.
 * La tecla **F3** alterna un pequeño panel que muestra los FPS actuales, y el ping en una partida en red.
-* La tecla **F11** cambia entre ventana y pantalla completa, igual que **Pantalla** (Ventana / Completa) en el menú de
-  opciones. El juego lo recuerda: la próxima vez arranca como lo dejaste (en `settings.ini`, junto a `controls.ini`).
+* El juego arranca en pantalla completa. La tecla **F11** cambia entre ventana y pantalla completa, igual que
+  **Pantalla** (Ventana / Completa) en el menú de opciones. El juego lo recuerda: la próxima vez arranca como lo dejaste (en `settings.ini`, junto a `controls.ini`).
   Ejecuta el juego con `--fullscreen` para empezar en pantalla completa de todos modos.
   El juego mantiene sus proporciones originales: en una pantalla panorámica (16:9) quedan bandas negras a los lados.
 

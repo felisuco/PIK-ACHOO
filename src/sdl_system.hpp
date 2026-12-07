@@ -50,6 +50,7 @@ public:
    */
   [[nodiscard]] SDL_Texture* get_sprite_sheet() const { return sprite_sheet_.get(); }
   [[nodiscard]] SDL_Texture* get_justgames_logo() const { return justgames_logo_.get(); }
+  [[nodiscard]] SDL_Texture* get_ctm_logo() const { return ctm_logo_.get(); }
   [[nodiscard]] SDL_Texture* get_lemon_tile() const { return lemon_tile_.get(); }
 
   /**
@@ -72,6 +73,7 @@ private:
   SDL_Texture_ptr sprite_sheet_ {nullptr, SDL_DestroyTexture};
   // A big picture, drawn smaller: scaled smoothly (not by nearest pixel like the sprites)
   SDL_Texture_ptr justgames_logo_ {nullptr, SDL_DestroyTexture};
+  SDL_Texture_ptr ctm_logo_ {nullptr, SDL_DestroyTexture};
   SDL_Texture_ptr lemon_tile_ {nullptr, SDL_DestroyTexture};
 
   /**

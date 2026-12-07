@@ -73,8 +73,8 @@ Game::Game(const std::optional<net::NetConfig>& net_config, const bool fullscree
     sdl_sys_.set_fullscreen(true);
   }
   txt::language = settings_.language.value_or(system_language());
-  intro_view_ = std::make_unique<view::IntroView>(
-    sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(), sdl_sys_.get_justgames_logo());
+  intro_view_ = std::make_unique<view::IntroView>(sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(),
+    sdl_sys_.get_font(), sdl_sys_.get_justgames_logo(), sdl_sys_.get_ctm_logo());
   volley_view_ = std::make_unique<view::VolleyView>(
     sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(), sdl_sys_.get_font());
   create_text_views();

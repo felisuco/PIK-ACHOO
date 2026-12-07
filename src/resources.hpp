@@ -18,6 +18,8 @@ namespace pika {
 static constexpr char sprite_sheet_filename [] = "assets/images/sprite_sheet.png";
 // Logo of JustGames (www.justgames.es), the first screen of the intro
 static constexpr char justgames_logo_filename [] = "assets/images/justgames_logo.png";
+// Logo of CTM (Chimuelos Taxidermistas en Motonieve), the LAN party clan: the second screen of the intro
+static constexpr char ctm_logo_filename [] = "assets/images/ctm_logo.png";
 // Lemon of the main menu background: alternates with the sitting pikachu (same size, 104x104, and background)
 static constexpr char lemon_tile_filename [] = "assets/images/lemon_tile.png";
 // Music of the matches: one of them, chosen at random, at the start of each match (made with Suno):
@@ -45,10 +47,11 @@ static constexpr unsigned int text_font_cjk_size = 35;
 #ifdef PIKA_EMBED_ASSETS
 namespace embed {
 
-static const std::array<pika::b::EmbedInternal::EmbeddedFile, 16> resource_list {
+static const std::array<pika::b::EmbedInternal::EmbeddedFile, 17> resource_list {
   {
     { pika::b::embed<"assets/images/sprite_sheet.png">() },
     { pika::b::embed<"assets/images/justgames_logo.png">() },
+    { pika::b::embed<"assets/images/ctm_logo.png">() },
     { pika::b::embed<"assets/images/lemon_tile.png">() },
     { pika::b::embed<"assets/sounds/game_music_1.mp3">() },
     { pika::b::embed<"assets/sounds/game_music_2.mp3">() },

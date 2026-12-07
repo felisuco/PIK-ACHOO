@@ -34,8 +34,8 @@ JUSTGAMES.ES / FELISUCO on top of [Pikachu Volley - Revamped Edition](https://gi
   points, music, fullscreen or window, language, and controls), the same as **Esc**.
 - **Spanish, English, Japanese and Korean**: **Idioma** (Language) in the options menu (ES / EN / JP / KR). The
   first time, the game uses the system's language (Spanish if it's none of these four), and then remembers the choice (in `settings.ini`).
-- **JustGames intro**: the game starts with the [JustGames](https://www.justgames.es) logo, before the original
-  intro screen.
+- **New intro**: the game starts with the [JustGames](https://www.justgames.es) logo (and its web address) and the
+  logo of CTM, our LAN party clan (Chimuelos Taxidermistas en Motonieve), before the original intro screen.
 - **Lemons in the main menu**: the background is a checkerboard of the sitting pikachu and a pixel-art lemon.
 - **Side hint**: with **1 Jugador** selected, the menu shows which key plays on each side (with your keys).
 
@@ -113,9 +113,9 @@ You can launch the game by clicking on the icon, or by running this in the termi
 - Both left and right player controls (keyboard or gamepad) can be used to navigate the menus.
 - The **Esc** key pauses the game and opens a menu to change the game options (speed, points, and music). In the main menu, **Config** opens it too.
 - The **F3** key toggles a small panel that displays the current FPS, and the ping in a network game.
-- The **F11** key switches between a window and fullscreen, and so does **Pantalla** (Ventana / Completa) in the
-  options menu. The game remembers it: it starts the next time as you left it (in `settings.ini`, next to
-  `controls.ini`). Run the game with `--fullscreen` to start in fullscreen anyway.
+- The game starts in fullscreen. The **F11** key switches between a window and fullscreen, and so does **Pantalla**
+  (Ventana / Completa) in the options menu. The game remembers it: it starts the next time as you left it (in
+  `settings.ini`, next to `controls.ini`). Run the game with `--fullscreen` to start in fullscreen anyway.
   The game keeps its original proportions: on a wide (16:9) screen there are black bars at the sides.
 
 ## Build
