@@ -75,7 +75,7 @@ Game::Game(const std::optional<net::NetConfig>& net_config, const bool fullscree
   intro_view_ = std::make_unique<view::IntroView>(
     sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet());
   menu_view_ = std::make_unique<view::MenuView>(
-    sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(), sdl_sys_.get_font());
+    sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(), sdl_sys_.get_font(), side_hint_text(key_bindings_));
   credits_view_ = std::make_unique<view::CreditsView>(
     sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(), sdl_sys_.get_font());
   volley_view_ = std::make_unique<view::VolleyView>(
@@ -1111,6 +1111,13 @@ void Game::menu_state() {
       SDL_Event quit {};
       quit.type = SDL_EVENT_QUIT;
       SDL_PushEvent(&quit);
+      return;
+    }
+
+    // Config opens the options menu, the same as Esc (which closes it again)
+    if (menu_input_.enter && player_selection_ == MenuPlayerSelection::Config) {
+      pause_ = true;
+      sdl_sys_.get_sound()->pi();
       return;
     }
 

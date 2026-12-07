@@ -30,6 +30,7 @@ static constexpr char str_tournament_bottom [] = "PIK-ACHOO Volley";
 static constexpr char str_menu_1p [] = "1 Jugador";
 static constexpr char str_menu_2p [] = "2 Jugadores";
 static constexpr char str_menu_network [] = "En red";
+static constexpr char str_menu_config [] = "Config";
 static constexpr char str_menu_credits [] = "Créditos";
 static constexpr char str_menu_exit [] = "Salir";
 
@@ -40,7 +41,7 @@ static constexpr char str_credits_revamped [] = "(C) 2025 BUTAKUS / MurciaLanPar
 static constexpr char str_credits_pikachoo [] = "(C) 2026 JUSTGAMES.ES / FELISUCO";
 
 static constexpr char str_options [] = "Opciones";
-static constexpr char str_opt_music [] = "Musica";
+static constexpr char str_opt_music [] = "Música";
 static constexpr char str_opt_speed [] = "Velocidad";
 static constexpr char str_opt_points [] = "Puntos";
 static constexpr char str_on [] = "ON";

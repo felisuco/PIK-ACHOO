@@ -26,6 +26,7 @@ enum class MenuPlayerSelection {
   SinglePlayer,
   MultiPlayer,
   Network,
+  Config,
   Credits,
   Exit,
 };
