@@ -23,6 +23,14 @@ static constexpr char ctm_logo_filename [] = "assets/images/ctm_logo.png";
 // Background of the matches: the original one (made by tools/make_classic_background.py). More can be added in the
 // "backgrounds" folder of the preferences directory (see SDLSystem::load_backgrounds).
 static constexpr char background_classic_filename [] = "assets/images/backgrounds/classic.png";
+// Backgrounds with effects, and their light layers (made by tools/make_effect_backgrounds.py)
+static constexpr char background_karaoke_filename [] = "assets/images/backgrounds/karaoke.png";
+static constexpr char background_karaoke_neon_filename [] = "assets/images/backgrounds/karaoke_neon.png";
+static constexpr char background_lan_party_filename [] = "assets/images/backgrounds/lan_party.png";
+static constexpr char background_lan_party_leds_filename [] = "assets/images/backgrounds/lan_party_leds.png";
+static constexpr char background_lan_party_screens_filename [] = "assets/images/backgrounds/lan_party_screens.png";
+// Sprites of the background effects (music notes, a flash)
+static constexpr char background_effects_filename [] = "assets/images/backgrounds/effects.png";
 // Lemon of the main menu background: alternates with the sitting pikachu (same size, 104x104, and background)
 static constexpr char lemon_tile_filename [] = "assets/images/lemon_tile.png";
 // Music of the matches: one of them, chosen at random, at the start of each match (made with Suno):
@@ -50,12 +58,18 @@ static constexpr unsigned int text_font_cjk_size = 35;
 #ifdef PIKA_EMBED_ASSETS
 namespace embed {
 
-static const std::array<pika::b::EmbedInternal::EmbeddedFile, 18> resource_list {
+static const std::array<pika::b::EmbedInternal::EmbeddedFile, 24> resource_list {
   {
     { pika::b::embed<"assets/images/sprite_sheet.png">() },
     { pika::b::embed<"assets/images/justgames_logo.png">() },
     { pika::b::embed<"assets/images/ctm_logo.png">() },
     { pika::b::embed<"assets/images/backgrounds/classic.png">() },
+    { pika::b::embed<"assets/images/backgrounds/karaoke.png">() },
+    { pika::b::embed<"assets/images/backgrounds/karaoke_neon.png">() },
+    { pika::b::embed<"assets/images/backgrounds/lan_party.png">() },
+    { pika::b::embed<"assets/images/backgrounds/lan_party_leds.png">() },
+    { pika::b::embed<"assets/images/backgrounds/lan_party_screens.png">() },
+    { pika::b::embed<"assets/images/backgrounds/effects.png">() },
     { pika::b::embed<"assets/images/lemon_tile.png">() },
     { pika::b::embed<"assets/sounds/game_music_1.mp3">() },
     { pika::b::embed<"assets/sounds/game_music_2.mp3">() },

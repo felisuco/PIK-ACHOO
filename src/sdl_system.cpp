@@ -192,8 +192,42 @@ SDL_Texture* load_background(SDL_Renderer* renderer, SDL_IOStream* image, const 
 } // namespace
 
 void SDLSystem::load_backgrounds() {
-  classic_background_.reset(
-    load_background(renderer_.get(), load_resource(background_classic_filename), background_classic_filename));
+  // The game's: a background without its image is left out; a missing light layer only loses that light
+  const auto load = [this](const char* filename) -> SDL_Texture* {
+    if (filename == nullptr) {
+      return nullptr;
+    }
+    SDL_Texture* texture = load_background(renderer_.get(), load_resource(filename), filename);
+    if (texture != nullptr) {
+      background_textures_.emplace_back(texture, SDL_DestroyTexture);
+    }
+    return texture;
+  };
+  struct GameBackground {
+    const char* image;
+    view::BackgroundEffect effect;
+    std::array<const char*, 2> lights;
+  };
+  for (const GameBackground& background : {
+         GameBackground {background_classic_filename, view::BackgroundEffect::Clouds, {}},
+         GameBackground {background_karaoke_filename, view::BackgroundEffect::Karaoke,
+                         {background_karaoke_neon_filename, nullptr}},
+         GameBackground {background_lan_party_filename, view::BackgroundEffect::LanParty,
+                         {background_lan_party_leds_filename, background_lan_party_screens_filename}}}) {
+    if (SDL_Texture* image = load(background.image)) {
+      game_backgrounds_.push_back({
+        .image = image,
+        .effect = background.effect,
+        .lights = {load(background.lights[0]), load(background.lights[1])},
+      });
+    }
+  }
+  if (SDL_Surface* surface = SDL_LoadPNG_IO(load_resource(background_effects_filename), true)) {
+    effects_sheet_.reset(SDL_CreateTextureFromSurface(renderer_.get(), surface));
+    SDL_DestroySurface(surface);
+  } else {
+    SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Could not load '%s': %s", background_effects_filename, SDL_GetError());
+  }
 
   const std::unique_ptr<char, decltype(&SDL_free)> pref {SDL_GetPrefPath("butakus", "pikaball"), SDL_free};
   if (!pref) {
@@ -219,13 +253,10 @@ void SDLSystem::load_backgrounds() {
   }
 }
 
-std::vector<SDLSystem::Background> SDLSystem::get_backgrounds() const {
-  std::vector<Background> backgrounds;
-  if (classic_background_) {
-    backgrounds.push_back({.texture = classic_background_.get(), .classic = true});
-  }
+std::vector<view::Background> SDLSystem::get_backgrounds() const {
+  std::vector<view::Background> backgrounds = game_backgrounds_;
   for (const SDL_Texture_ptr& texture : player_backgrounds_) {
-    backgrounds.push_back({.texture = texture.get(), .classic = false});
+    backgrounds.push_back({.image = texture.get(), .effect = view::BackgroundEffect::None, .lights = {}});
   }
   return backgrounds;
 }
@@ -271,8 +302,10 @@ void SDLSystem::load_sprite_sheet() {
 void SDLSystem::shutdown() noexcept {
   // Reverse creation order
   lemon_tile_.reset();
+  effects_sheet_.reset();
   player_backgrounds_.clear();
-  classic_background_.reset();
+  game_backgrounds_.clear();
+  background_textures_.clear();
   skin_textures_.clear();
   ctm_logo_.reset();
   justgames_logo_.reset();
