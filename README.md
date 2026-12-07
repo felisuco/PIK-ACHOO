@@ -31,7 +31,9 @@ JUSTGAMES.ES / FELISUCO on top of [Pikachu Volley - Revamped Edition](https://gi
   versions, and "Volleyball Rally"), one of them chosen at random at the start of each match.
 - **Menus drawn with a font** instead of pictures, sharp at any resolution, with the new **PIK-ACHOO Volley** title.
 - **Config**, **Credits** (Créditos) and **Exit** (Salir) in the main menu. Config opens the options menu (speed,
-  points, music, fullscreen or window, and controls), the same as **Esc**.
+  points, music, fullscreen or window, language, and controls), the same as **Esc**.
+- **Spanish, English and Japanese**: **Idioma** (Language) in the options menu. The first time, the game uses the
+  system's language (Spanish if it's none of these three), and then remembers the choice (in `settings.ini`).
 - **JustGames intro**: the game starts with the [JustGames](https://www.justgames.es) logo, before the original
   intro screen.
 - **Lemons in the main menu**: the background is a checkerboard of the sitting pikachu and a pixel-art lemon.
@@ -127,3 +129,5 @@ If you want to build the game yourself, follow the instructions in [docs/BUILDIN
 - **C++ Revamped Version**: Butakus (2025)
 - **PIK-ACHOO Volley**: (C) 2026 JUSTGAMES.ES / FELISUCO
 - **Font**: Raster Forge, by GGBotNet (CC0)
+- **Japanese font**: Noto Sans CJK JP (SIL Open Font License 1.1), cut down to the game's characters by
+  `tools/make_jp_font.py`. See `assets/font_ja_LICENSE.txt`.

@@ -65,6 +65,8 @@ private:
   SDL_Renderer_ptr renderer_ {nullptr, SDL_DestroyRenderer};
   std::unique_ptr<PikaSound> sound_ {nullptr};
   TTF_Font_ptr text_font_ {nullptr, TTF_CloseFont};
+  // Fallback of text_font_ for the Japanese characters. Closed after it.
+  TTF_Font_ptr text_font_ja_ {nullptr, TTF_CloseFont};
 
   // Objects
   SDL_Texture_ptr sprite_sheet_ {nullptr, SDL_DestroyTexture};

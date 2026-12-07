@@ -94,7 +94,7 @@ KeyBindings load_key_bindings();
  */
 bool save_key_bindings(const KeyBindings& bindings);
 
-/** @return The name of a key to show in the game: the SDL name, in Spanish for some keys ("Ninguna" if unbound) */
+/** @return The name of a key to show in the game, in the current language (its SDL name, in Spanish for some keys) */
 std::string key_display_name(SDL_Scancode key);
 
 /**

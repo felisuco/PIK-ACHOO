@@ -1,6 +1,10 @@
 #ifndef PIKA_SETTINGS_HPP
 #define PIKA_SETTINGS_HPP
 
+#include <optional>
+
+#include "pikaball/common.hpp"
+
 namespace pika {
 
 /**
@@ -10,7 +14,12 @@ namespace pika {
 struct Settings {
   // Start in fullscreen (Config > Pantalla, or F11 during the game). --fullscreen also starts in fullscreen.
   bool fullscreen {false};
+  // Language of the texts (Config > Idioma). None: the system's (see system_language).
+  std::optional<txt::Language> language {};
 };
+
+/** @return The system's language if the game has it (Spanish, English, Japanese), or else Spanish */
+txt::Language system_language();
 
 /**
  * Read settings.ini. It never fails: a missing file, a bad line or an unknown setting logs a warning (if it's not

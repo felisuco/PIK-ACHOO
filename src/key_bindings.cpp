@@ -6,6 +6,7 @@
 #include <memory>
 #include <string_view>
 
+#include <pikaball/common.hpp>
 #include <pikaball/config_file.hpp>
 
 namespace pika {
@@ -142,8 +143,14 @@ std::string side_hint(const char* label, const PlayerKeys& keys) {
 } // namespace
 
 std::string key_display_name(const SDL_Scancode key) {
+  if (key == SDL_SCANCODE_UNKNOWN) {
+    return txt::str_ctl_no_key;
+  }
+  // The keys are labelled in English: other languages use their SDL names
+  if (txt::language != txt::Language::Es) {
+    return SDL_GetScancodeName(key);
+  }
   switch (key) {
-    case SDL_SCANCODE_UNKNOWN: return "Ninguna";
     case SDL_SCANCODE_SPACE: return "Espacio";
     case SDL_SCANCODE_RETURN: return "Enter";
     case SDL_SCANCODE_KP_ENTER: return "Enter num.";
@@ -177,8 +184,8 @@ bool save_key_bindings(const KeyBindings& bindings) {
 }
 
 std::string side_hint_text(const KeyBindings& bindings) {
-  const std::string left = side_hint("Izquierda", bindings.left);
-  const std::string right = side_hint("Derecha", bindings.right);
+  const std::string left = side_hint(txt::str_hint_left.c_str(), bindings.left);
+  const std::string right = side_hint(txt::str_hint_right.c_str(), bindings.right);
   if (left.empty() || right.empty()) {
     return left + right;
   }

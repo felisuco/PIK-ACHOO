@@ -72,42 +72,12 @@ Game::Game(const std::optional<net::NetConfig>& net_config, const bool fullscree
   if (fullscreen || settings_.fullscreen) {
     sdl_sys_.set_fullscreen(true);
   }
+  txt::language = settings_.language.value_or(system_language());
   intro_view_ = std::make_unique<view::IntroView>(
     sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(), sdl_sys_.get_justgames_logo());
-  menu_view_ = std::make_unique<view::MenuView>(
-    sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(), sdl_sys_.get_font(), side_hint_text(key_bindings_),
-    sdl_sys_.get_lemon_tile());
-  controls_view_ = std::make_unique<view::ControlsView>(
-    sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(), sdl_sys_.get_font());
-  credits_view_ = std::make_unique<view::CreditsView>(
-    sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(), sdl_sys_.get_font());
   volley_view_ = std::make_unique<view::VolleyView>(
     sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet());
-  options_view_ = std::make_unique<view::OptionsView>(
-    sdl_sys_.get_renderer(),
-    sdl_sys_.get_sprite_sheet(),
-    sdl_sys_.get_font()
-  );
-  stats_view_ = std::make_unique<view::StatsView>(
-    sdl_sys_.get_renderer(),
-    sdl_sys_.get_sprite_sheet(),
-    sdl_sys_.get_font()
-  );
-  message_view_ = std::make_unique<view::MessageView>(
-    sdl_sys_.get_renderer(),
-    sdl_sys_.get_sprite_sheet(),
-    sdl_sys_.get_font()
-  );
-  network_menu_view_ = std::make_unique<view::NetworkMenuView>(
-    sdl_sys_.get_renderer(),
-    sdl_sys_.get_sprite_sheet(),
-    sdl_sys_.get_font()
-  );
-  // Initialize default option values
-  options_view_->select_option(option_menu_select_);
-  options_view_->select_speed(speed_opt_select_);
-  options_view_->select_points(points_opt_select_);
-  options_view_->select_music(music_opt_select_);
+  create_text_views();
 
   // By default, both players are controlled by the keyboard
   controller_right_ = std::make_unique<KeyboardController>(FieldSide::Right);
@@ -1248,6 +1218,7 @@ void Game::menu_options_state() {
       break;
     case OptionMenuSelection::Music:
     case OptionMenuSelection::Screen:
+    case OptionMenuSelection::Language:
     case OptionMenuSelection::Controls:
     case OptionMenuSelection::Leave:
       break;
@@ -1259,6 +1230,14 @@ void Game::menu_options_state() {
   // The screen is local: it can be changed in a network game too
   const ScreenOptionSelection screen =
     sdl_sys_.is_fullscreen() ? ScreenOptionSelection::Fullscreen : ScreenOptionSelection::Window;
+  // The language too (only the texts change)
+  if (value_delta != 0 && option_menu_select_ == OptionMenuSelection::Language) {
+    const auto language = static_cast<LanguageOptionSelection>(std::to_underlying(txt::language));
+    const LanguageOptionSelection new_language = step_option(language, value_delta);
+    if (new_language != language) {
+      change_language(static_cast<txt::Language>(std::to_underlying(new_language)));
+    }
+  }
   if (value_delta != 0 && option_menu_select_ == OptionMenuSelection::Screen) {
     const ScreenOptionSelection new_screen = step_option(screen, value_delta);
     if (new_screen != screen) {
@@ -1299,6 +1278,7 @@ void Game::menu_options_state() {
   options_view_->select_music(music_opt_select_);
   options_view_->select_screen(
     sdl_sys_.is_fullscreen() ? ScreenOptionSelection::Fullscreen : ScreenOptionSelection::Window);
+  options_view_->select_language(static_cast<LanguageOptionSelection>(std::to_underlying(txt::language)));
 
   options_view_->render();
 }
@@ -1465,6 +1445,39 @@ void Game::change_win_score(const PointsOptionSelection win_points) {
   if (match_) {
     match_->set_win_score(win_score_);
   }
+}
+
+void Game::create_text_views() {
+  SDL_Renderer* renderer = sdl_sys_.get_renderer();
+  SDL_Texture* sprites = sdl_sys_.get_sprite_sheet();
+  TTF_Font* font = sdl_sys_.get_font();
+  menu_view_ = std::make_unique<view::MenuView>(
+    renderer, sprites, font, side_hint_text(key_bindings_), sdl_sys_.get_lemon_tile());
+  controls_view_ = std::make_unique<view::ControlsView>(renderer, sprites, font);
+  credits_view_ = std::make_unique<view::CreditsView>(renderer, sprites, font);
+  options_view_ = std::make_unique<view::OptionsView>(renderer, sprites, font);
+  stats_view_ = std::make_unique<view::StatsView>(renderer, sprites, font);
+  message_view_ = std::make_unique<view::MessageView>(renderer, sprites, font);
+  network_menu_view_ = std::make_unique<view::NetworkMenuView>(renderer, sprites, font);
+
+  // The options shown (also set on every frame of the options menu)
+  options_view_->select_option(option_menu_select_);
+  options_view_->select_speed(speed_opt_select_);
+  options_view_->select_points(points_opt_select_);
+  options_view_->select_music(music_opt_select_);
+  options_view_->select_language(static_cast<LanguageOptionSelection>(std::to_underlying(txt::language)));
+  // The guest of a network game can't change the speed and points
+  options_view_->set_settings_locked(connection_.has_value() && !connection_->is_host());
+}
+
+void Game::change_language(const txt::Language language) {
+  txt::language = language;
+  settings_.language = language;
+  save_settings(settings_);
+  create_text_views();
+  // The main menu, as it was: shown in full (the animation already played) with the same row selected
+  menu_view_->start();
+  menu_view_->change_selection(player_selection_);
 }
 
 void Game::set_fullscreen(const bool fullscreen) {

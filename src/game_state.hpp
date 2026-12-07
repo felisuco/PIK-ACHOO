@@ -47,10 +47,19 @@ enum class OptionMenuSelection {
   Points = 1,
   Music = 2,
   Screen = 3,  // Window or fullscreen
-  Controls = 4,  // Opens the controls menu
-  Leave = 5,  // In a match only
+  Language = 4,
+  Controls = 5,  // Opens the controls menu
+  Leave = 6,  // In a match only
 };
-template <> inline constexpr int option_count<OptionMenuSelection> = 6;
+template <> inline constexpr int option_count<OptionMenuSelection> = 7;
+
+// In the order of txt::Language
+enum class LanguageOptionSelection {
+  Es = 0,
+  En = 1,
+  Ja = 2,
+};
+template <> inline constexpr int option_count<LanguageOptionSelection> = 3;
 
 enum class ScreenOptionSelection {
   Window = 0,

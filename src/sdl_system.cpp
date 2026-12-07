@@ -1,6 +1,7 @@
 #include "sdl_system.hpp"
 #include "resources.hpp"
 #include "sdl_error.hpp"
+#include "view/text_texture.hpp"
 
 #include <algorithm>
 
@@ -87,6 +88,13 @@ void SDLSystem::init() {
   {
     throw sdl_error(std::string("Failed to load TTF font '") + text_font_filename + "'");
   }
+  // The Japanese characters come from a second font. Without it, Japanese texts show empty boxes.
+  text_font_ja_.reset(TTF_OpenFontIO(load_resource(text_font_ja_filename), true, text_font_ja_size));
+  if (!text_font_ja_ || !TTF_AddFallbackFont(text_font_.get(), text_font_ja_.get())) {
+    SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "No Japanese font '%s': %s", text_font_ja_filename, SDL_GetError());
+  } else {
+    view::text_fallback_font = text_font_ja_.get();
+  }
 
   // Load sprites and build the static background
   load_sprite_sheet();
@@ -149,6 +157,8 @@ void SDLSystem::shutdown() noexcept {
   justgames_logo_.reset();
   sprite_sheet_.reset();
   text_font_.reset();
+  view::text_fallback_font = nullptr;
+  text_font_ja_.reset();
   sound_.reset();
   renderer_.reset();
   window_.reset();

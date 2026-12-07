@@ -46,7 +46,7 @@ public:
       return;
     }
     title_texture_ = load_text_texture(renderer_, text_font, txt::str_credits_title);
-    for (const char* line : {txt::str_credits_original, txt::str_credits_revamped, txt::str_credits_pikachoo}) {
+    for (const txt::Text& line : {txt::str_credits_original, txt::str_credits_revamped, txt::str_credits_pikachoo}) {
       line_textures_.push_back(load_text_texture(renderer_, text_font, line));
     }
     hint_texture_ = load_text_texture(renderer_, text_font, txt::str_net_back);

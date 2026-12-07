@@ -102,6 +102,8 @@ public:
   }
 
 protected:
+  // The value(s) of an option go this far below its name
+  static constexpr int value_offset_y = 24;
   // Convenient type alias to hold owning textures
   using SDL_Texture_ptr = std::unique_ptr<SDL_Texture, decltype(&SDL_DestroyTexture)>;
   SDL_Renderer* renderer_;
@@ -160,7 +162,7 @@ public:
     const int value_w = value_texture_->w * value_h / 40;
     const SDL_FRect value_dst {
       .x = static_cast<float>(screen_h_width - value_w / 2),
-      .y = static_cast<float>(y_position_ + 30),
+      .y = static_cast<float>(y_position_ + value_offset_y),
       .w = static_cast<float>(value_w),
       .h = value_h,
     };
@@ -253,7 +255,7 @@ public:
       const int opt_w = opt_textures_[i]->w * opt_h / 40;
       const SDL_FRect opt_dst {
         .x = static_cast<float>(cur_render_x),
-        .y = static_cast<float>(y_position_ + 30),
+        .y = static_cast<float>(y_position_ + value_offset_y),
         .w = static_cast<float>(opt_w),
         .h = opt_h,
       };
@@ -272,12 +274,16 @@ private:
 
 class OptionsView final : public View {
 
+// Taller than the other menus: it has seven rows
 constexpr static SDL_FRect background_dst {
   .x = screen_h_width - 150,
-  .y = screen_h_height - 145,
+  .y = screen_h_height - 150,
   .w = 300,
-  .h = 290,
+  .h = 300,
 };
+// Rows: one every 42 pixels (the lists' values go 24 pixels below their name)
+constexpr static float first_row_y {background_dst.y + 44};
+constexpr static float row_space {42};
 
 public:
   ~OptionsView() override = default;
@@ -294,7 +300,7 @@ public:
 
     // Create option items
     auto speed_options = std::make_unique<OptionItemList>(
-      renderer_, text_font_, txt::str_opt_speed, background_dst.y + 54
+      renderer_, text_font_, txt::str_opt_speed, row_y(0)
     );
     speed_options->add_option(txt::str_slow);
     speed_options->add_option(txt::str_medium);
@@ -302,7 +308,7 @@ public:
     speed_option_ = std::move(speed_options);
 
     auto points_options = std::make_unique<OptionItemList>(
-      renderer_, text_font_, txt::str_opt_points, background_dst.y + 102
+      renderer_, text_font_, txt::str_opt_points, row_y(1)
     );
     points_options->add_option(txt::str_5_pts);
     points_options->add_option(txt::str_10_pts);
@@ -310,24 +316,32 @@ public:
     points_option_ = std::move(points_options);
 
     auto music_options = std::make_unique<OptionItemList>(
-      renderer_, text_font_, txt::str_opt_music, background_dst.y + 150
+      renderer_, text_font_, txt::str_opt_music, row_y(2)
     );
     music_options->add_option(txt::str_on);
     music_options->add_option(txt::str_off);
     music_option_ = std::move(music_options);
 
     auto screen_options = std::make_unique<OptionItemList>(
-      renderer_, text_font_, txt::str_opt_screen, background_dst.y + 198
+      renderer_, text_font_, txt::str_opt_screen, row_y(3)
     );
     screen_options->add_option(txt::str_window);
     screen_options->add_option(txt::str_fullscreen);
     screen_option_ = std::move(screen_options);
 
+    auto language_options = std::make_unique<OptionItemList>(
+      renderer_, text_font_, txt::str_opt_language, row_y(4)
+    );
+    language_options->add_option(txt::str_lang_es);
+    language_options->add_option(txt::str_lang_en);
+    language_options->add_option(txt::str_lang_ja);
+    language_option_ = std::move(language_options);
+
     controls_option_ = std::make_unique<OptionItemAction>(
-      renderer_, text_font_, txt::str_opt_controls, background_dst.y + 248
+      renderer_, text_font_, txt::str_opt_controls, row_y(5)
     );
     leave_option_ = std::make_unique<OptionItemAction>(
-      renderer_, text_font_, txt::str_opt_leave, background_dst.y + 270
+      renderer_, text_font_, txt::str_opt_leave, row_y(5) + 22
     );
 
     start();
@@ -362,6 +376,10 @@ public:
    * Lock the speed and points rows
    * @param settings_locked True if the speed and points can't be changed (they're the host's in a network game)
    */
+  void select_language(const LanguageOptionSelection selection) {
+    language_option_->select_opt_value(static_cast<int>(selection));
+  }
+
   void select_screen(const ScreenOptionSelection selection) {
     screen_option_->select_opt_value(static_cast<int>(selection));
   }
@@ -390,10 +408,10 @@ public:
 
     // Render title
     constexpr float title_h = 25;
-    constexpr float title_w = 262 * title_h / 40;
-    constexpr SDL_FRect title_dst {
+    const float title_w = static_cast<float>(title_texture_->w) * title_h / 40;
+    const SDL_FRect title_dst {
       .x = screen_h_width - title_w / 2,
-      .y = background_dst.y + 20,
+      .y = background_dst.y + 12,
       .w = title_w,
       .h = title_h,
     };
@@ -403,6 +421,7 @@ public:
     points_option_->render();
     music_option_->render();
     screen_option_->render();
+    language_option_->render();
     controls_option_->render();
     if (leave_shown_) {
       leave_option_->render();
@@ -431,18 +450,25 @@ private:
   std::unique_ptr<OptionItem> points_option_;
   std::unique_ptr<OptionItem> music_option_;
   std::unique_ptr<OptionItem> screen_option_;
+  std::unique_ptr<OptionItem> language_option_;
   std::unique_ptr<OptionItem> controls_option_;
   std::unique_ptr<OptionItem> leave_option_;
   OptionMenuSelection selection_ = OptionMenuSelection::Speed;
   bool leave_shown_ = false;
 
   /** Get the option item for a menu selection */
+  /** @return Top of a row (counted from 0) */
+  [[nodiscard]] static constexpr int row_y(const int row) {
+    return static_cast<int>(first_row_y + row_space * static_cast<float>(row));
+  }
+
   [[nodiscard]] OptionItem& option(const OptionMenuSelection selection) const {
     switch (selection) {
       case OptionMenuSelection::Speed:  return *speed_option_;
       case OptionMenuSelection::Points: return *points_option_;
       case OptionMenuSelection::Music:  return *music_option_;
       case OptionMenuSelection::Screen: return *screen_option_;
+      case OptionMenuSelection::Language: return *language_option_;
       case OptionMenuSelection::Controls: return *controls_option_;
       case OptionMenuSelection::Leave:  return *leave_option_;
     }

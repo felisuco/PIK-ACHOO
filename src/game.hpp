@@ -409,6 +409,10 @@ private:
   void change_music(OnOffSelection music);
   /** Switch between a window and fullscreen, and keep it for the next run */
   void set_fullscreen(bool fullscreen);
+  /** Show the texts in another language (and keep it for the next run): the views are made again */
+  void change_language(txt::Language language);
+  /** Make the views that show texts (at the start, and when the language changes) */
+  void create_text_views();
 
   /** @return The frames per second of a speed option */
   static unsigned int fps_for(SpeedOptionSelection speed);
