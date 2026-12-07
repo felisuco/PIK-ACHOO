@@ -63,7 +63,9 @@ if (PIKA_EMBED_ASSETS)
     include(${PROJECT_SOURCE_DIR}/cmake/pika_embed.cmake)
     pika_embed(${PROJECT_NAME}
         ${PROJECT_SOURCE_DIR}/assets/images/sprite_sheet.png
-        ${PROJECT_SOURCE_DIR}/assets/sounds/bgm.mp3
+        ${PROJECT_SOURCE_DIR}/assets/sounds/game_music_1.mp3
+        ${PROJECT_SOURCE_DIR}/assets/sounds/game_music_2.mp3
+        ${PROJECT_SOURCE_DIR}/assets/sounds/game_music_3.mp3
         ${PROJECT_SOURCE_DIR}/assets/sounds/menu_music.mp3
         ${PROJECT_SOURCE_DIR}/assets/sounds/pi.wav
         ${PROJECT_SOURCE_DIR}/assets/sounds/pika.wav

@@ -26,7 +26,8 @@ JUSTGAMES.ES / FELISUCO a partir de [Pikachu Volley - Revamped Edition](https://
 * **Teclas configurables** en `controls.ini` (ver [Controles](#controles)).
 * **Full HD nítido**: la ventana arranca tan grande como permite la pantalla, y **F11** (o `--fullscreen`) pasa a
   pantalla completa, manteniendo las proporciones originales.
-* **Música nueva en el menú principal**.
+* **Música nueva**: una canción nueva en el menú principal y tres canciones nuevas para las partidas ("Volleyball
+  Arcade", en dos versiones, y "Volleyball Rally"), una de ellas elegida al azar al empezar cada partida.
 * **Menús dibujados con una fuente** en lugar de imágenes, nítidos a cualquier resolución, con el nuevo título
   **PIK-ACHOO Volley**.
 * **Créditos** y **Salir** en el menú principal.
@@ -70,7 +71,7 @@ flatpak run io.github.butakus.pikaball
 * Modo de un solo jugador contra oponente IA.
 * Partidas en red contra otro ordenador (**En red** en el menú principal): un jugador crea la partida y el otro se une
   con la dirección que aparece en la pantalla del anfitrión. Ver [docs/NETWORKING.md](docs/NETWORKING.md).
-* Efectos de sonido y música originales, en estéreo, y música nueva en el menú principal.
+* Efectos de sonido originales, en estéreo, y música nueva: una canción para el menú principal y tres para las partidas.
 * Menús dibujados con una fuente pixelada (Raster Forge de GGBotNet, CC0,
   con las tildes añadidas por `tools/add_font_accents.py`), nítidos a cualquier resolución.
 * Pantalla de créditos (**Créditos** en el menú principal): Enter o Esc para volver. **Salir** cierra el juego.
