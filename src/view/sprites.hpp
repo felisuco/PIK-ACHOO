@@ -384,6 +384,14 @@ constexpr SDL_FRect pikachu_loser_4 {
   .h = 64
 };
 
+// The part of the sprite sheet with every player sprite: the skins recolor it (see SDLSystem::get_skin_texture)
+constexpr SDL_FRect skin_region {
+  .x = 0,
+  .y = 266,
+  .w = 464,
+  .h = 264
+};
+
 // Pikachu player sprite animations
 constexpr std::array pikachu_normal_animation {
   pikachu_normal_0,

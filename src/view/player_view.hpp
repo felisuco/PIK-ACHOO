@@ -35,6 +35,11 @@ public:
     sprite_sheet_(sprite_sheet)
   {}
 
+  /** @param skin_texture The player sprites in a skin (see SDLSystem::get_skin_texture), or null for the classic */
+  void set_skin(SDL_Texture* skin_texture) {
+    skin_texture_ = skin_texture;
+  }
+
   /**
    * Draw the player
    * @param player The Player object from the game Physics
@@ -45,7 +50,14 @@ public:
     // Debug: stop at the bug (SDL_assert). Release: clamp instead of reading out of bounds.
     const auto frame = static_cast<std::size_t>(player.anim_frame_number());
     SDL_assert(frame < anim_frames.size());
-    const SDL_FRect& src_sprite = anim_frames[std::min(frame, anim_frames.size() - 1)];
+    // From the skin's texture (only the player sprites, from sprite::skin_region), or from the sprite sheet
+    SDL_FRect src_sprite = anim_frames[std::min(frame, anim_frames.size() - 1)];
+    SDL_Texture* texture = sprite_sheet_;
+    if (skin_texture_ != nullptr) {
+      texture = skin_texture_;
+      src_sprite.x -= sprite::skin_region.x;
+      src_sprite.y -= sprite::skin_region.y;
+    }
     const int player_width = static_cast<int>(src_sprite.w);
     const int player_height = static_cast<int>(src_sprite.h);
 
@@ -69,7 +81,7 @@ public:
       .w = src_sprite.w,
       .h = src_sprite.h,
     };
-    SDL_RenderTextureRotated(renderer_, sprite_sheet_,
+    SDL_RenderTextureRotated(renderer_, texture,
                              &src_sprite, &player_dst,
                              0.0, nullptr, flip);
   }
@@ -91,6 +103,7 @@ public:
 private:
   SDL_Renderer* renderer_ {nullptr};
   SDL_Texture* sprite_sheet_ {nullptr};
+  SDL_Texture* skin_texture_ {nullptr};
 };
 
 } // namespace pika::view

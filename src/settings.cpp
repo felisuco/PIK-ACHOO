@@ -1,8 +1,11 @@
 #include "settings.hpp"
+#include "pikaball/skins.hpp"
 
 #include "SDL3/SDL.h"
 
 #include <algorithm>
+#include <array>
+#include <cstddef>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -66,6 +69,25 @@ txt::Language system_language() {
   return txt::Language::Es;
 }
 
+namespace {
+
+// The skin settings, left and right side
+constexpr std::array<std::string_view, 2> skin_names {"skin_left", "skin_right"};
+
+/** @return The side (0 left, 1 right) of a skin setting, or 2 if the name isn't one */
+std::size_t skin_side(const std::string_view name) {
+  return static_cast<std::size_t>(std::ranges::find(skin_names, name) - skin_names.begin());
+}
+
+/** @return The index of the skin with that code, or skin_count if there's none */
+std::size_t skin_index(const std::string_view code) {
+  return static_cast<std::size_t>(std::ranges::find(skins, code, [](const Skin& skin) {
+    return std::string_view(skin.code);
+  }) - skins.begin());
+}
+
+} // namespace
+
 Settings load_settings() {
   Settings settings {};
   const std::string path = settings_path();
@@ -90,6 +112,8 @@ Settings load_settings() {
       settings.language = code->language;
     } else if (entry.name == language_name && entry.value == "auto") {
       settings.language.reset();
+    } else if (const std::size_t side = skin_side(entry.name); side < 2 && skin_index(entry.value) < skin_count) {
+      settings.skins[side] = skin_index(entry.value);
     } else {
       SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "%s, line %d: unknown setting '%s = %s' (ignored)",
                   path.c_str(), entry.line, entry.name.c_str(), entry.value.c_str());
@@ -107,8 +131,11 @@ bool save_settings(const Settings& settings) {
     "# Settings of PIK-ACHOO Volley, changed in the game (Config). The keys are in controls.ini.\n"
     "# fullscreen: start in fullscreen (yes) or in a window (no).\n"
     "# language: es (Spanish), en (English), ja (Japanese), ko (Korean), or auto (the system's).\n"
+    "# skin_left, skin_right: the look of each side's Pikachu (classic, orange, ice, lime, pink, shadow, fire).\n"
     + std::string(fullscreen_name) + " = " + (settings.fullscreen ? "yes" : "no") + "\n"
-    + language_name + " = " + language_code(settings.language) + "\n";
+    + language_name + " = " + language_code(settings.language) + "\n"
+    + std::string(skin_names[0]) + " = " + skins[std::min(settings.skins[0], skin_count - 1)].code + "\n"
+    + std::string(skin_names[1]) + " = " + skins[std::min(settings.skins[1], skin_count - 1)].code + "\n";
   if (!SDL_SaveFile(path.c_str(), text.data(), text.size())) {
     SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Could not write the settings file %s: %s", path.c_str(), SDL_GetError());
     return false;

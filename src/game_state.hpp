@@ -14,6 +14,7 @@ enum class GameState {
   NetworkMenu,     // Menu of the network game: host or join, and their options
   Credits,         // The credits, over the main menu
   SideSelect,      // Single player: the side of the field to play on, over the main menu
+  SkinSelect,      // The look of the players (their skins), over the main menu
 };
 
 /** Menu sub-states */

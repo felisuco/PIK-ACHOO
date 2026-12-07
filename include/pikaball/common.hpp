@@ -119,6 +119,22 @@ inline constexpr Text str_match_start {"¡Empezamos!", "Start!", "スタート!"
 inline constexpr Text str_match_ready {"¿Listos?", "Ready?", "Ready?", "Ready?"};
 inline constexpr Text str_match_end {"¡Fin del partido!", "Game set!", "ゲームセット!", "게임 셋!"};
 
+// Skins of the players (only their colors change) and their menu
+inline constexpr Text str_skin_classic {"Clásico", "Classic", "クラシック", "클래식"};
+inline constexpr Text str_skin_orange {"Naranja", "Orange", "オレンジ", "오렌지"};
+inline constexpr Text str_skin_ice {"Hielo", "Ice", "アイス", "아이스"};
+inline constexpr Text str_skin_lime {"Lima", "Lime", "ライム", "라임"};
+inline constexpr Text str_skin_pink {"Rosa", "Pink", "ピンク", "핑크"};
+inline constexpr Text str_skin_shadow {"Sombra", "Shadow", "シャドウ", "섀도"};
+inline constexpr Text str_skin_fire {"Fuego", "Fire", "ファイア", "파이어"};
+inline constexpr Text str_skin_title {"Elige tu Pikachu", "Choose your Pikachu", "ピカチュウをえらぼう", "피카츄를 고르세요"};
+inline constexpr Text str_skin_ready {"¡Listo!", "Ready!", "OK!", "준비 완료!"};
+inline constexpr Text str_skin_cpu {"CPU", "CPU", "CPU", "CPU"};
+inline constexpr Text str_skin_help {"Izq./Der.: cambiar   Golpe: listo   Esc: volver",
+                                     "Left/Right: change   Hit: ready   Esc: back",
+                                     "左右: かえる   打つ: OK   Esc: もどる",
+                                     "좌우: 변경   치기: 준비   Esc: 뒤로"};
+
 // Side of the field in a single player game (its values are str_net_left and str_net_right)
 inline constexpr Text str_side_title {"¿En qué lado juegas?", "Which side do you play on?", "どちらのサイドでプレイ?",
                                       "어느 쪽에서 플레이할까요?"};

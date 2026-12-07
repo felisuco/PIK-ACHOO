@@ -1,4 +1,5 @@
 #include "game.hpp"
+#include "pikaball/skins.hpp"
 #include "SDL3/SDL.h"
 
 #include <algorithm>
@@ -178,6 +179,9 @@ void Game::step() {
   case GameState::SideSelect:
     side_select_state(tick);
     break;
+  case GameState::SkinSelect:
+    skin_select_state(tick);
+    break;
   }
 
   // Always enter the menu state. If the game is not paused, it will return immediately.
@@ -261,9 +265,11 @@ TickInput Game::compile_events() {
             break;
           case SDL_GAMEPAD_BUTTON_DPAD_LEFT:
             menu_input_.left = true;
+            menu_input_.side_left[side == FieldSide::Right ? 1 : 0] = true;
             break;
           case SDL_GAMEPAD_BUTTON_DPAD_RIGHT:
             menu_input_.right = true;
+            menu_input_.side_right[side == FieldSide::Right ? 1 : 0] = true;
             break;
           default:
             break;
@@ -316,6 +322,10 @@ TickInput Game::compile_events() {
         }
         menu_input_.up = menu_input_.up || is_key(p1.up, key) || is_key(p2.up, key);
         menu_input_.down = menu_input_.down || is_key(p1.down, key) || is_key(p2.down, key);
+        menu_input_.side_left[0] = menu_input_.side_left[0] || is_key(p1.left, key);
+        menu_input_.side_left[1] = menu_input_.side_left[1] || is_key(p2.left, key);
+        menu_input_.side_right[0] = menu_input_.side_right[0] || is_key(p1.right, key);
+        menu_input_.side_right[1] = menu_input_.side_right[1] || is_key(p2.right, key);
         menu_input_.left = menu_input_.left || is_key(p1.left, key) || is_key(p2.left, key);
         menu_input_.right = menu_input_.right || is_key(p1.right, key) || is_key(p2.right, key);
       }
@@ -607,6 +617,8 @@ void Game::record_network_tick(const std::uint64_t now) {
 }
 
 void Game::start_network_game(const net::NetConfig& config) {
+  // The skins aren't sent to the other machine: in a network match, both players look classic on both screens
+  volley_view_->set_skins(nullptr, nullptr);
   if (config.role == net::NetConfig::Role::Host) {
     const net::MatchSetup setup {
       .seed = std::random_device{}(),
@@ -763,6 +775,67 @@ void Game::side_select_state(const TickInput& tick) {
     controller_right_ = left ? std::unique_ptr<PlayerController>(std::make_unique<ComputerController>(FieldSide::Right))
                              : std::make_unique<KeyboardController>(FieldSide::Right);
     single_player_ = true;
+    open_skin_select();
+  }
+}
+
+void Game::open_skin_select() {
+  // The last skins chosen; the computer, a random one that isn't the player's (only the look: local, like the music)
+  skin_select_ = settings_.skins;
+  for (std::size_t side = 0; side < 2; ++side) {
+    skin_cpu_[side] = single_player_ && (side == 0) != (side_select_ == FieldSide::Left);
+  }
+  for (std::size_t side = 0; side < 2; ++side) {
+    if (skin_cpu_[side]) {
+      const std::size_t human = skin_select_[1 - side];
+      std::uniform_int_distribution<std::size_t> other(1, skin_count - 1);
+      skin_select_[side] = (human + other(skin_random_)) % skin_count;
+    }
+  }
+  skin_ready_ = skin_cpu_;
+  state_ = GameState::SkinSelect;
+  sdl_sys_.get_sound()->pi();
+}
+
+void Game::skin_select_state(const TickInput& tick) {
+  menu_view_->render(frame_counter_);
+  // Esc goes back: to the side of the field in single player, to the main menu with two players
+  if (tick.pause_toggle) {
+    state_ = single_player_ ? GameState::SideSelect : GameState::Menu;
+    sdl_sys_.get_sound()->pi();
+    return;
+  }
+  for (std::size_t side = 0; side < 2; ++side) {
+    if (skin_cpu_[side]) {
+      continue;
+    }
+    // In single player, any keys choose; with two players, each one's own keys
+    const bool left = single_player_ ? menu_input_.left : menu_input_.side_left[side];
+    const bool right = single_player_ ? menu_input_.right : menu_input_.side_right[side];
+    const bool hit = single_player_ ? menu_input_.enter : (side == 0 ? menu_input_.enter_left : menu_input_.enter_right);
+    if (left != right) {
+      skin_select_[side] = (skin_select_[side] + (right ? 1 : skin_count - 1)) % skin_count;
+      skin_ready_[side] = false;
+      sdl_sys_.get_sound()->pi();
+    } else if (hit && !skin_ready_[side]) {
+      skin_ready_[side] = true;
+      sdl_sys_.get_sound()->pi();
+    }
+  }
+  const std::array<SDL_Texture*, 2> textures {
+    sdl_sys_.get_skin_texture(skin_select_[0]), sdl_sys_.get_skin_texture(skin_select_[1])};
+  skin_select_view_->set_state(skin_select_, skin_ready_, skin_cpu_, textures);
+  skin_select_view_->render(skin_frame_++);
+
+  // Everybody is ready: remember the players' choice, and the main menu fades out to the match
+  if (skin_ready_[0] && skin_ready_[1]) {
+    for (std::size_t side = 0; side < 2; ++side) {
+      if (!skin_cpu_[side]) {
+        settings_.skins[side] = skin_select_[side];
+      }
+    }
+    save_settings(settings_);
+    volley_view_->set_skins(textures[0], textures[1]);
     state_ = GameState::Menu;
     menu_state_ = MenuState::FadeOut;
     menu_view_->set_state(menu_state_);
@@ -1197,9 +1270,8 @@ void Game::menu_state() {
       controller_left_ = std::make_unique<KeyboardController>(FieldSide::Left);
       controller_right_ = std::make_unique<KeyboardController>(FieldSide::Right);
       single_player_ = false;
-      menu_state_ = MenuState::FadeOut;
-      menu_view_->set_state(menu_state_);
-      sdl_sys_.get_sound()->pikachu();
+      open_skin_select();
+      return;
     }
     break;
   case MenuState::FadeOut:
@@ -1217,7 +1289,8 @@ void Game::update_menu_music() {
   // A match has the game's music (enter_volley_game); the screens after a network match have none, as before.
   const bool in_menus = state_ == GameState::Intro || state_ == GameState::Menu ||
                         state_ == GameState::NetworkMenu || state_ == GameState::NetworkWaiting ||
-                        state_ == GameState::Credits || state_ == GameState::SideSelect;
+                        state_ == GameState::Credits || state_ == GameState::SideSelect ||
+                        state_ == GameState::SkinSelect;
   const bool wanted = in_menus && music_opt_select_ == OnOffSelection::On;
   if (wanted == menu_music_on_) {
     return;
@@ -1510,6 +1583,7 @@ void Game::create_text_views() {
   controls_view_ = std::make_unique<view::ControlsView>(renderer, sprites, font);
   credits_view_ = std::make_unique<view::CreditsView>(renderer, sprites, font);
   side_select_view_ = std::make_unique<view::SideSelectView>(renderer, sprites, font);
+  skin_select_view_ = std::make_unique<view::SkinSelectView>(renderer, sprites, font);
   options_view_ = std::make_unique<view::OptionsView>(renderer, sprites, font);
   stats_view_ = std::make_unique<view::StatsView>(renderer, sprites, font);
   message_view_ = std::make_unique<view::MessageView>(renderer, sprites, font);

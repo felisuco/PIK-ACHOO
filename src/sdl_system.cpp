@@ -1,8 +1,12 @@
 #include "sdl_system.hpp"
+#include "pikaball/skins.hpp"
+#include "view/sprites.hpp"
 #include "resources.hpp"
 #include "sdl_error.hpp"
 #include "view/text_texture.hpp"
 
+#include <cstddef>
+#include <cstdint>
 #include <algorithm>
 #include <utility>
 
@@ -120,6 +124,47 @@ bool SDLSystem::is_fullscreen() const {
   return (SDL_GetWindowFlags(window_.get()) & SDL_WINDOW_FULLSCREEN) != 0;
 }
 
+void SDLSystem::make_skin_textures(SDL_Surface* sprites_surface) {
+  // The player sprites, in 8-bit RGBA to read and change their colors
+  const SDL_Rect region {
+    .x = static_cast<int>(sprite::skin_region.x),
+    .y = static_cast<int>(sprite::skin_region.y),
+    .w = static_cast<int>(sprite::skin_region.w),
+    .h = static_cast<int>(sprite::skin_region.h),
+  };
+  for (const Skin& skin : skins) {
+    SDL_Surface* surface = SDL_CreateSurface(region.w, region.h, SDL_PIXELFORMAT_RGBA32);
+    if (surface == nullptr || !SDL_SetSurfaceBlendMode(sprites_surface, SDL_BLENDMODE_NONE) ||
+        !SDL_BlitSurface(sprites_surface, &region, surface, nullptr)) {
+      SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Could not make the player skins: %s", SDL_GetError());
+      SDL_DestroySurface(surface);
+      skin_textures_.clear();
+      return;
+    }
+    // RGBA32 is R, G, B, A in memory: change the colors of the opaque pixels
+    for (int y = 0; y < surface->h; ++y) {
+      auto* pixel = static_cast<std::uint8_t*>(surface->pixels) + static_cast<std::ptrdiff_t>(y) * surface->pitch;
+      for (int x = 0; x < surface->w; ++x, pixel += 4) {
+        if (pixel[3] == 255) {
+          const Rgb color = skin_color(skin, Rgb {pixel[0], pixel[1], pixel[2]});
+          pixel[0] = color.r;
+          pixel[1] = color.g;
+          pixel[2] = color.b;
+        }
+      }
+    }
+    SDL_Texture_ptr texture {SDL_CreateTextureFromSurface(renderer_.get(), surface), SDL_DestroyTexture};
+    SDL_DestroySurface(surface);
+    if (!texture) {
+      SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Could not make the player skins: %s", SDL_GetError());
+      skin_textures_.clear();
+      return;
+    }
+    SDL_SetTextureScaleMode(texture.get(), SDL_SCALEMODE_NEAREST);
+    skin_textures_.push_back(std::move(texture));
+  }
+}
+
 void SDLSystem::load_sprite_sheet() {
   // Load PNG from embedded data or from files. Throw if error.
   // SDL_Surface* sprites_surface = SDL_LoadPNG_IO(load_resource(sprite_sheet_filename), true);
@@ -132,6 +177,7 @@ void SDLSystem::load_sprite_sheet() {
   // Generate the texture and save it
   sprite_sheet_.reset(SDL_CreateTextureFromSurface(renderer_.get(), sprites_surface));
   SDL_SetTextureScaleMode(sprite_sheet_.get(), SDL_SCALEMODE_NEAREST);
+  make_skin_textures(sprites_surface);
   // Release the temporary surface object
   SDL_DestroySurface(sprites_surface);
 
@@ -159,6 +205,7 @@ void SDLSystem::load_sprite_sheet() {
 void SDLSystem::shutdown() noexcept {
   // Reverse creation order
   lemon_tile_.reset();
+  skin_textures_.clear();
   ctm_logo_.reset();
   justgames_logo_.reset();
   sprite_sheet_.reset();

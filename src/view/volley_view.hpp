@@ -38,6 +38,16 @@ public:
     load_texts();}
 
 
+  /**
+   * Set the look of the players (see PlayerView::set_skin)
+   * @param left The left player's skin texture, or null for the classic one
+   * @param right The right player's
+   */
+  void set_skins(SDL_Texture* left, SDL_Texture* right) {
+    player_view_left_.set_skin(left);
+    player_view_right_.set_skin(right);
+  }
+
   /** Start the view for a new game */
   void start() override {
     if (!background_texture_) {
