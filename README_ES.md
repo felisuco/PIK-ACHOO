@@ -1,28 +1,45 @@
-# Pikachu Volley - Revamped Edition
+# PIK-ACHOO Volley
 [English](./README.md) | **Español (Spanish)**
 
 ---
 
-Una reimplementación moderna en C++ del clásico juego *Pikachu Volleyball* usando SDL3.
+**PIK-ACHOO Volley** es una versión moderna en C++/SDL3 del clásico *Pikachu Volleyball* (1997), hecha por
+JUSTGAMES.ES / FELISUCO a partir de [Pikachu Volley - Revamped Edition](https://github.com/butakus/pikaball-revamped).
 
-Este es el sucesor espiritual del "Pikachu Volley - Murcia LAN Party special edition".
+## Historia
 
-## Acerca de
+* **1997, el juego original:** creado por "SACHI SOFT / SAWAYAKAN Programmers" y "Satoshi Takenouchi".
+* **2009, edición especial Murcia LAN Party:** el equipo de la Murcia LAN Party modificó los sprites para su torneo.
+* **La versión JavaScript:** Kyutae Lee ([gorisanson](https://github.com/gorisanson)) hizo un trabajo increíble
+  aplicando ingeniería inversa al juego y portando el código original a Javascript:
+  [Pikachu Volleyball game](https://github.com/gorisanson/pikachu-volleyball).
+  ¡Incluso puedes [jugarlo online](https://gorisanson.github.io/pikachu-volleyball/en/)!
+* **2025, Revamped Edition:** Butakus adaptó el juego original a C++ y SDL3, inspirándose en la versión de
+  Javascript, como sucesor espiritual de la edición especial de la Murcia LAN Party.
+* **2026, PIK-ACHOO Volley:** JUSTGAMES.ES / FELISUCO hizo un fork de la Revamped Edition para seguir mejorándola
+  (ver [Qué añade PIK-ACHOO](#qué-añade-pik-achoo)).
 
-El juego original fue creado por "SACHI SOFT / SAWAYAKAN Programmers" y "Satoshi Takenouchi" en 1997.
-Hace unos años, Kyutae Lee ([gorisanson](https://github.com/gorisanson)) hizo un trabajo increíble aplicando ingeniería inversa al juego y portando el código original a Javascript: [Pikachu Volleyball game](https://github.com/gorisanson/pikachu-volleyball).
-¡Incluso puedes [jugarlo online](https://gorisanson.github.io/pikachu-volleyball/en/)!
+## Qué añade PIK-ACHOO
 
-Este proyecto es una adaptación en C++ del juego original usando SDL3, fuertemente inspirado en la versión de Javascript.
+* **Soporte de mando**, con conexión en caliente: el primer mando juega a la izquierda y el segundo a la derecha.
+* **Sonido estéreo**: cada sonido sale del lado de la pista donde ocurre.
+* **Teclas configurables** en `controls.ini` (ver [Controles](#controles)).
+* **Full HD nítido**: la ventana arranca tan grande como permite la pantalla, y **F11** (o `--fullscreen`) pasa a
+  pantalla completa, manteniendo las proporciones originales.
+* **Música nueva en el menú principal**.
+* **Menús dibujados con una fuente** en lugar de imágenes, nítidos a cualquier resolución, con el nuevo título
+  **PIK-ACHOO Volley**.
+* **Créditos** y **Salir** en el menú principal.
 
-Esta versión "Revamped" incluye:
+La Revamped Edition en la que se basa incluye:
 * **Soporte multiplataforma** usando SDL3. Compilado y probado en Windows y Linux.
 * **Dos opciones de compilación**: una build portable con recursos integrados en el ejecutable (fácil de mover, igual que el juego original) y la versión por defecto con los recursos en un directorio aparte (permite modificar sprites y sonidos).
 * **Sprites especiales** modificados por el equipo de la Murcia LAN Party en 2009.
 
 ## Descarga
 
-Puedes descargar el juego para Windows y Linux desde la página de [Releases](https://github.com/butakus/pikaball-revamped/releases).
+PIK-ACHOO Volley aún no tiene descargas: compílalo siguiendo [docs/BUILDING.md](docs/BUILDING.md).
+La Revamped Edition en la que se basa se puede descargar para Windows y Linux desde su página de [Releases](https://github.com/butakus/pikaball-revamped/releases):
 
 ### Windows:
 
@@ -53,7 +70,11 @@ flatpak run io.github.butakus.pikaball
 * Modo de un solo jugador contra oponente IA.
 * Partidas en red contra otro ordenador (**En red** en el menú principal): un jugador crea la partida y el otro se une
   con la dirección que aparece en la pantalla del anfitrión. Ver [docs/NETWORKING.md](docs/NETWORKING.md).
-* Efectos de sonido y música originales.
+* Efectos de sonido y música originales, en estéreo, y música nueva en el menú principal.
+* Menús dibujados con una fuente pixelada (Raster Forge de GGBotNet, CC0,
+  con las tildes añadidas por `tools/add_font_accents.py`), nítidos a cualquier resolución.
+* Pantalla de créditos (**Créditos** en el menú principal): Enter o Esc para volver. **Salir** cierra el juego.
+* Teclas configurables, y gráficos nítidos a cualquier tamaño de ventana o en pantalla completa (Full HD y más).
 * Sprites personalizados de la Murcia LAN Party 2009 (además de algunos nuevos).
 * Soporte multiplataforma (Windows, Linux).
 * Dos opciones de build disponibles: Ejecutable portable con recursos integrados y la versión por defecto con los recursos en un directorio aparte para poder modificarlos.
@@ -103,3 +124,5 @@ Si quieres compilar el juego desde fuente, sigue las instrucciones que aparecen 
 * **Versión JavaScript**: [gorisanson](https://github.com/gorisanson/pikachu-volleyball)
 * **Sprites MLP**: Equipo de Murcia LAN Party (2009)
 * **Versión "Revamped" en C++**: Butakus (2025)
+* **PIK-ACHOO Volley**: (C) 2026 JUSTGAMES.ES / FELISUCO
+* **Fuente**: Raster Forge, de GGBotNet (CC0)

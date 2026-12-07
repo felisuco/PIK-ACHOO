@@ -12,6 +12,7 @@ enum class GameState {
   NetworkRematch,  // Network game: after a match, waiting for both players to ask for a rematch
   NetworkNotice,   // Network game over: a message (the other machine left), then the intro
   NetworkMenu,     // Menu of the network game: host or join, and their options
+  Credits,         // The credits, over the main menu
 };
 
 /** Menu sub-states */
@@ -25,6 +26,8 @@ enum class MenuPlayerSelection {
   SinglePlayer,
   MultiPlayer,
   Network,
+  Credits,
+  Exit,
 };
 
 /*

@@ -2,8 +2,8 @@
 <component type="desktop-application">
   <id>io.github.butakus.pikaball</id>
   <metadata_license>CC0-1.0</metadata_license>
-  <name>Pikaball</name>
-  <summary>Pikachu Volleyball - Revamped Murcia LAN Party Edition</summary>
+  <name>PIK-ACHOO Volley</name>
+  <summary>PIK-ACHOO Volley, based on Pikachu Volleyball - Revamped Murcia LAN Party Edition</summary>
   <description>
     <p>
       A modern C++ reimplementation of the classic Pikachu Volleyball game (1997) using SDL3,

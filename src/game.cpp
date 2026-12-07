@@ -75,7 +75,9 @@ Game::Game(const std::optional<net::NetConfig>& net_config, const bool fullscree
   intro_view_ = std::make_unique<view::IntroView>(
     sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet());
   menu_view_ = std::make_unique<view::MenuView>(
-    sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet());
+    sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(), sdl_sys_.get_font());
+  credits_view_ = std::make_unique<view::CreditsView>(
+    sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(), sdl_sys_.get_font());
   volley_view_ = std::make_unique<view::VolleyView>(
     sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet());
   options_view_ = std::make_unique<view::OptionsView>(
@@ -178,6 +180,9 @@ void Game::step() {
     break;
   case GameState::NetworkMenu:
     network_menu_state(tick);
+    break;
+  case GameState::Credits:
+    credits_state(tick);
     break;
   }
 
@@ -718,6 +723,15 @@ void Game::leave_local_match() {
   frame_counter_ = view::MenuView::start_frames + 1;
 }
 
+void Game::credits_state(const TickInput& tick) {
+  menu_view_->render(frame_counter_);
+  credits_view_->render();
+  if (menu_input_.enter || tick.pause_toggle) {
+    state_ = GameState::Menu;
+    sdl_sys_.get_sound()->pi();
+  }
+}
+
 void Game::enter_network_menu() {
   state_ = GameState::NetworkMenu;
   // The main menu is drawn below, already shown in full, with its network row selected
@@ -1082,7 +1096,7 @@ void Game::menu_state() {
 
     // Process input to update the game mode selection (without cycling)
     if (const int delta = static_cast<int>(menu_input_.down) - static_cast<int>(menu_input_.up); delta != 0) {
-      constexpr int modes = std::to_underlying(MenuPlayerSelection::Network) + 1;
+      constexpr int modes = std::to_underlying(MenuPlayerSelection::Exit) + 1;
       const auto selection = static_cast<MenuPlayerSelection>(
         std::clamp(std::to_underlying(player_selection_) + delta, 0, modes - 1));
       if (selection != player_selection_) {
@@ -1090,6 +1104,21 @@ void Game::menu_state() {
         menu_view_->change_selection(player_selection_);
         sdl_sys_.get_sound()->pi();
       }
+    }
+
+    // Exit: the same as closing the window (main.cpp ends the app on SDL_EVENT_QUIT)
+    if (menu_input_.enter && player_selection_ == MenuPlayerSelection::Exit) {
+      SDL_Event quit {};
+      quit.type = SDL_EVENT_QUIT;
+      SDL_PushEvent(&quit);
+      return;
+    }
+
+    // The credits are shown over the main menu
+    if (menu_input_.enter && player_selection_ == MenuPlayerSelection::Credits) {
+      state_ = GameState::Credits;
+      sdl_sys_.get_sound()->pi();
+      return;
     }
 
     // The network game has its own menu
@@ -1138,7 +1167,8 @@ void Game::update_menu_music() {
   // From the start of the game to the start of a match: the intro, the main menu and the network menus.
   // A match has the game's music (enter_volley_game); the screens after a network match have none, as before.
   const bool in_menus = state_ == GameState::Intro || state_ == GameState::Menu ||
-                        state_ == GameState::NetworkMenu || state_ == GameState::NetworkWaiting;
+                        state_ == GameState::NetworkMenu || state_ == GameState::NetworkWaiting ||
+                        state_ == GameState::Credits;
   const bool wanted = in_menus && music_opt_select_ == OnOffSelection::On;
   if (wanted == menu_music_on_) {
     return;

@@ -16,6 +16,7 @@
 #include "view/stats_view.hpp"
 #include "view/message_view.hpp"
 #include "view/network_menu_view.hpp"
+#include "view/credits_view.hpp"
 #include "sdl_system.hpp"
 #include "key_bindings.hpp"
 
@@ -83,6 +84,7 @@ private:
   std::unique_ptr<view::StatsView> stats_view_ {nullptr};
   std::unique_ptr<view::MessageView> message_view_ {nullptr};
   std::unique_ptr<view::NetworkMenuView> network_menu_view_ {nullptr};
+  std::unique_ptr<view::CreditsView> credits_view_ {nullptr};
 
   // Frame rate management
   unsigned int target_fps_ {25}; // Possible speeds are 20 / 25 / 30 fps
@@ -330,6 +332,11 @@ private:
   void start_network_game_from_menu();
   /** @return The rows of the network menu shown for the chosen role, in order */
   [[nodiscard]] std::vector<NetworkMenuSelection> network_menu_rows() const;
+  /**
+   * The credits, over the main menu. Enter or Esc goes back to the main menu.
+   * @param tick This frame's input (Esc is its pause toggle)
+   */
+  void credits_state(const TickInput& tick);
   /** Go to the network menu, over the main menu */
   void enter_network_menu();
   /** Turn the text input on or off (an on-screen keyboard may come with it) */

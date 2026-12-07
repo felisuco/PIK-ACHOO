@@ -1,4 +1,4 @@
-# Building Pikachu Volley - Revamped Edition
+# Building PIK-ACHOO Volley
 
 This document contains the detailed build instructions for the project.
 

@@ -11,7 +11,7 @@ static constexpr int screen_width = 432;
 static constexpr int screen_height = 304;
 static constexpr int screen_h_width = screen_width / 2;
 static constexpr int screen_h_height = screen_height / 2;
-static constexpr char window_name [] = "PikaBall MLP Revamped";
+static constexpr char window_name [] = "PIK-ACHOO Volley";
 
 static constexpr std::uint64_t ns_per_second = 1000000000;
 
@@ -19,6 +19,25 @@ static constexpr std::uint64_t ns_per_second = 1000000000;
 // Options menu strings
 // TODO: Localization?
 namespace txt {
+
+// Main menu title, and the line above it
+static constexpr char str_title_top [] = "PIK-ACHOO";
+static constexpr char str_title_bottom [] = "Volley";
+static constexpr char str_tournament_top [] = "Torneo de";
+static constexpr char str_tournament_bottom [] = "PIK-ACHOO Volley";
+
+// Main menu rows (one per MenuPlayerSelection, in its order)
+static constexpr char str_menu_1p [] = "1 Jugador";
+static constexpr char str_menu_2p [] = "2 Jugadores";
+static constexpr char str_menu_network [] = "En red";
+static constexpr char str_menu_credits [] = "Créditos";
+static constexpr char str_menu_exit [] = "Salir";
+
+// Credits screen: the title, then the lines
+static constexpr char str_credits_title [] = "Créditos";
+static constexpr char str_credits_original [] = "(C) 1997 SACHISOFT / SAWAYAKAN Programmers";
+static constexpr char str_credits_revamped [] = "(C) 2025 BUTAKUS / MurciaLanParty";
+static constexpr char str_credits_pikachoo [] = "(C) 2026 JUSTGAMES.ES / FELISUCO";
 
 static constexpr char str_options [] = "Opciones";
 static constexpr char str_opt_music [] = "Musica";
