@@ -81,6 +81,8 @@ You can launch the game by clicking on the icon, or by running this in the termi
 - Both left and right player controls (keyboard or gamepad) can be used to navigate the menus.
 - The **Esc** key pauses the game and opens a menu to change the game options (speed, points, and music).
 - The **F3** key toggles a small panel that displays the current FPS, and the ping in a network game.
+- The **F11** key switches between a window and fullscreen. Run the game with `--fullscreen` to start in fullscreen.
+  The game keeps its original proportions: on a wide (16:9) screen there are black bars at the sides.
 
 ## Build
 If you want to build the game yourself, follow the instructions in [docs/BUILDING.md](docs/BUILDING.md).

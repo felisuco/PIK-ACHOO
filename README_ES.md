@@ -91,6 +91,8 @@ flatpak run io.github.butakus.pikaball
 * Los controles de ambos jugadores (teclado o mando) se pueden usar para navegar por los menús.
 * La tecla **Esc** pausa el juego y abre un menú para cambiar las opciones del juego (velocidad, puntos y música).
 * La tecla **F3** alterna un pequeño panel que muestra los FPS actuales, y el ping en una partida en red.
+* La tecla **F11** cambia entre ventana y pantalla completa. Ejecuta el juego con `--fullscreen` para empezar en pantalla completa.
+  El juego mantiene sus proporciones originales: en una pantalla panorámica (16:9) quedan bandas negras a los lados.
 
 ## Compilación (Build)
 Si quieres compilar el juego desde fuente, sigue las instrucciones que aparecen en [docs/BUILDING.md](docs/BUILDING.md).
