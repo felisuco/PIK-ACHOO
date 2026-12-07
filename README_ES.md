@@ -70,6 +70,14 @@ flatpak run io.github.butakus.pikaball
 * Movimiento: Flechas de dirección
 * Hit: **Enter** o **Enter del teclado numérico**
 
+**Cambiar las teclas:**
+
+* Las teclas de los dos jugadores se pueden cambiar en `controls.ini`, que el juego crea la primera vez que se ejecuta:
+  * Linux: `~/.local/share/butakus/pikaball/controls.ini` (Flatpak: `~/.var/app/io.github.butakus.pikaball/data/butakus/pikaball/controls.ini`)
+  * Windows: `%APPDATA%\butakus\pikaball\controls.ini`
+* Escribe el nombre de la tecla tras cada acción (`p1_hit = Left Shift`), o `none` para dejarla sin tecla. El propio fichero explica los nombres. Bórralo para recuperar las teclas por defecto.
+* Un error nunca impide jugar: la línea incorrecta se avisa en el log y esa acción mantiene su tecla por defecto.
+
 **Controles del mando:**
 
 * Conecta un mando y funciona solo: el primero controla al jugador izquierdo y el segundo al derecho. Los mandos se pueden conectar o desconectar con el juego en marcha.

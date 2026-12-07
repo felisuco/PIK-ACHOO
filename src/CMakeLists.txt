@@ -31,6 +31,7 @@ target_sources(${PROJECT_NAME} PRIVATE
     main.cpp
     sdl_system.cpp
     game.cpp
+    key_bindings.cpp
     $<$<PLATFORM_ID:Windows>:${PROJECT_BINARY_DIR}/pikaball-revamped.rc>
 )
 target_include_directories(${PROJECT_NAME} PUBLIC

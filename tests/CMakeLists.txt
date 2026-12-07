@@ -24,6 +24,7 @@ add_executable(pikaball_tests
     test_network_session.cpp
     test_network_match.cpp
     test_time_sync.cpp
+    test_config_file.cpp
 )
 target_include_directories(pikaball_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(pikaball_tests PRIVATE

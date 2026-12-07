@@ -63,6 +63,13 @@ You can launch the game by clicking on the icon, or by running this in the termi
 - Movement: Arrow keys
 - Hit: **Enter** or **Numpad Enter**
 
+**Changing the keys:**
+- The keys of both players can be changed in `controls.ini`, which the game creates the first time it runs:
+  - Linux: `~/.local/share/butakus/pikaball/controls.ini` (Flatpak: `~/.var/app/io.github.butakus.pikaball/data/butakus/pikaball/controls.ini`)
+  - Windows: `%APPDATA%\butakus\pikaball\controls.ini`
+- Write the key name after each action (`p1_hit = Left Shift`), or `none` to leave it without a key. The file explains the names. Delete it to get the default keys back.
+- Mistakes never stop the game: a wrong line is reported in the log and that action keeps its default key.
+
 **Gamepad controls:**
 - Plug in a controller and it just works: the first one controls the left player, the second one the right player. Controllers can be connected or disconnected while the game is running.
 - Movement: **D-pad** or **left stick**

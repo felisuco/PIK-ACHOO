@@ -17,6 +17,7 @@
 #include "view/message_view.hpp"
 #include "view/network_menu_view.hpp"
 #include "sdl_system.hpp"
+#include "key_bindings.hpp"
 
 #include <pikaball/controller/player_controller.hpp>
 #include <pikaball/match.hpp>
@@ -130,6 +131,8 @@ private:
   std::string text_queue_;
 
   // Inputs
+  // The players' keyboard keys, read from controls.ini at start
+  KeyBindings key_bindings_ {load_key_bindings()};
   // Local menu navigation (not synchronized in network games)
   MenuInput menu_input_ {};
   // Player controllers
