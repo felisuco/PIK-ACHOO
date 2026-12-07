@@ -88,12 +88,13 @@ void SDLSystem::init() {
   {
     throw sdl_error(std::string("Failed to load TTF font '") + text_font_filename + "'");
   }
-  // The Japanese characters come from a second font. Without it, Japanese texts show empty boxes.
-  text_font_ja_.reset(TTF_OpenFontIO(load_resource(text_font_ja_filename), true, text_font_ja_size));
-  if (!text_font_ja_ || !TTF_AddFallbackFont(text_font_.get(), text_font_ja_.get())) {
-    SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "No Japanese font '%s': %s", text_font_ja_filename, SDL_GetError());
+  // The Japanese and Korean characters come from a second font. Without it, those texts show empty boxes.
+  text_font_cjk_.reset(TTF_OpenFontIO(load_resource(text_font_cjk_filename), true, text_font_cjk_size));
+  if (!text_font_cjk_ || !TTF_AddFallbackFont(text_font_.get(), text_font_cjk_.get())) {
+    SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "No Japanese/Korean font '%s': %s", text_font_cjk_filename,
+                SDL_GetError());
   } else {
-    view::text_fallback_font = text_font_ja_.get();
+    view::text_fallback_font = text_font_cjk_.get();
   }
 
   // Load sprites and build the static background
@@ -158,7 +159,7 @@ void SDLSystem::shutdown() noexcept {
   sprite_sheet_.reset();
   text_font_.reset();
   view::text_fallback_font = nullptr;
-  text_font_ja_.reset();
+  text_font_cjk_.reset();
   sound_.reset();
   renderer_.reset();
   window_.reset();

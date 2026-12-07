@@ -35,12 +35,12 @@ static constexpr char sound_pipikachu_filename [] = "assets/sounds/pipikachu.wav
 static constexpr char sound_ball_hit_filename [] = "assets/sounds/ball_hit.wav";
 static constexpr char sound_ball_ground_filename [] = "assets/sounds/ball_ground.wav";
 static constexpr char text_font_filename [] = "assets/font.ttf";
-// Japanese characters, which the main font doesn't have (see tools/make_jp_font.py)
-static constexpr char text_font_ja_filename [] = "assets/font_ja.otf";
+// Japanese and Korean characters, which the main font doesn't have (see tools/make_cjk_font.py)
+static constexpr char text_font_cjk_filename [] = "assets/font_cjk.otf";
 
 static constexpr unsigned int text_font_size = 45;
-// The Japanese font, a bit smaller: its characters as high as the main font's capitals, within its line
-static constexpr unsigned int text_font_ja_size = 35;
+// The Japanese and Korean font, a bit smaller: its characters as high as the main font's capitals, within its line
+static constexpr unsigned int text_font_cjk_size = 35;
 
 #ifdef PIKA_EMBED_ASSETS
 namespace embed {
@@ -62,7 +62,7 @@ static const std::array<pika::b::EmbedInternal::EmbeddedFile, 16> resource_list 
     { pika::b::embed<"assets/sounds/ball_hit.wav">() },
     { pika::b::embed<"assets/sounds/ball_ground.wav">() },
     { pika::b::embed<"assets/font.ttf">() },
-    { pika::b::embed<"assets/font_ja.otf">() },
+    { pika::b::embed<"assets/font_cjk.otf">() },
   }
 };
 

@@ -28,6 +28,7 @@ constexpr LanguageCode language_codes[] {
   {txt::Language::Es, "es"},
   {txt::Language::En, "en"},
   {txt::Language::Ja, "ja"},
+  {txt::Language::Ko, "ko"},
 };
 
 /** @return The full path of the settings file, or empty if the preferences directory can't be used */
@@ -105,7 +106,7 @@ bool save_settings(const Settings& settings) {
   const std::string text =
     "# Settings of PIK-ACHOO Volley, changed in the game (Config). The keys are in controls.ini.\n"
     "# fullscreen: start in fullscreen (yes) or in a window (no).\n"
-    "# language: es (Spanish), en (English), ja (Japanese), or auto (the system's).\n"
+    "# language: es (Spanish), en (English), ja (Japanese), ko (Korean), or auto (the system's).\n"
     + std::string(fullscreen_name) + " = " + (settings.fullscreen ? "yes" : "no") + "\n"
     + language_name + " = " + language_code(settings.language) + "\n";
   if (!SDL_SaveFile(path.c_str(), text.data(), text.size())) {

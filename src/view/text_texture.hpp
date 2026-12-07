@@ -50,7 +50,7 @@ constexpr SDL_Color text_color_tournament_outline {0, 0, 140, 255};
 }
 
 /**
- * The fallback font of the text font (the Japanese characters), set by the SDL system. SDL_ttf draws the outline of
+ * The fallback font of the text font (the Japanese and Korean characters), set by the SDL system. SDL_ttf draws the outline of
  * a font's fallback only if the fallback has it too, so render_outlined_text_texture sets it on both.
  */
 inline TTF_Font* text_fallback_font {nullptr};

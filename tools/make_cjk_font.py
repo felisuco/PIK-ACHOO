@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-Make assets/font_ja.otf: Noto Sans CJK JP Bold (SIL Open Font License 1.1), cut down to the Japanese characters
-of the game's texts (include/pikaball/common.hpp). The full font is over 16 MB; this one, a few KB.
+Make assets/font_cjk.otf: Noto Sans CJK JP Bold (SIL Open Font License 1.1), cut down to the Japanese and Korean
+characters of the game's texts (include/pikaball/common.hpp). The full font is over 16 MB; this one, a few KB.
 The game uses it for the characters that its main font (assets/font.ttf, only Latin letters) doesn't have.
-Run it again after changing the Japanese texts.
+Noto Sans CJK has every CJK script, Korean hangul included: one font is enough for both languages.
+Run it again after changing the Japanese or Korean texts.
 
-Usage: python3 tools/make_jp_font.py [NotoSansCJK-Bold.ttc]
+Usage: python3 tools/make_cjk_font.py [NotoSansCJK-Bold.ttc]
        (default: /usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc, from the fonts-noto-cjk package)
 """
 import sys
@@ -17,8 +18,10 @@ from fontTools.ttLib import TTCollection
 root = Path(__file__).resolve().parent.parent
 source = sys.argv[1] if len(sys.argv) > 1 else '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
 texts = (root / 'include/pikaball/common.hpp').read_text(encoding='utf-8')
-# Japanese characters (and full-width marks): what the main font lacks
-chars = sorted({c for c in texts if 0x3000 <= ord(c) <= 0x9FFF or 0xFF00 <= ord(c) <= 0xFFEF})
+# Japanese and Korean characters (and full-width marks): what the main font lacks
+chars = sorted({c for c in texts
+                if 0x3000 <= ord(c) <= 0x9FFF or 0xAC00 <= ord(c) <= 0xD7AF or 0x3130 <= ord(c) <= 0x318F
+                or 0xFF00 <= ord(c) <= 0xFFEF})
 
 collection = TTCollection(source)
 font = next(f for f in collection.fonts if f['name'].getDebugName(4) == 'Noto Sans CJK JP Bold')
@@ -35,6 +38,6 @@ font['hhea'].ascent, font['hhea'].descent, font['hhea'].lineGap = 880, -120, 0
 os2 = font['OS/2']
 os2.usWinAscent, os2.usWinDescent = 880, 120
 os2.sTypoAscender, os2.sTypoDescender, os2.sTypoLineGap = 880, -120, 0
-out = root / 'assets/font_ja.otf'
+out = root / 'assets/font_cjk.otf'
 font.save(out)
 print(f'{out}: {len(chars)} characters, {out.stat().st_size} bytes')

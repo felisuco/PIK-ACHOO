@@ -18,7 +18,7 @@ struct Settings {
   std::optional<txt::Language> language {};
 };
 
-/** @return The system's language if the game has it (Spanish, English, Japanese), or else Spanish */
+/** @return The system's language if the game has it (Spanish, English, Japanese, Korean), or else Spanish */
 txt::Language system_language();
 
 /**
