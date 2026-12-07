@@ -1,6 +1,12 @@
 #ifndef PIKA_VOLLEY_VIEW_HPP
 #define PIKA_VOLLEY_VIEW_HPP
 
+#include <algorithm>
+#include <utility>
+
+#include "SDL3_ttf/SDL_ttf.h"
+#include "pikaball/common.hpp"
+#include "text_texture.hpp"
 #include "view.hpp"
 #include "cloud.hpp"
 #include "wave.hpp"
@@ -22,12 +28,14 @@ public:
   VolleyView &operator=(VolleyView const&) = delete;
   VolleyView &operator=(VolleyView &&) = delete;
 
-  explicit VolleyView(SDL_Renderer* renderer, SDL_Texture* sprite_sheet) :
+  explicit VolleyView(SDL_Renderer* renderer, SDL_Texture* sprite_sheet, TTF_Font* text_font) :
     View(renderer, sprite_sheet),
+    text_font_(text_font),
     ball_view_(renderer, sprite_sheet),
     player_view_left_(renderer, sprite_sheet),
     player_view_right_(renderer, sprite_sheet)
-  {}
+  {
+    load_texts();}
 
 
   /** Start the view for a new game */
@@ -216,6 +224,23 @@ public:
   }
 
 private:
+  // Outline of the match messages, in rendered pixels (about one pixel of the font)
+  static constexpr int outline_px {6};
+  TTF_Font* text_font_ {nullptr};
+  SDL_Texture_ptr start_texture_ {nullptr, SDL_DestroyTexture};
+  SDL_Texture_ptr ready_texture_ {nullptr, SDL_DestroyTexture};
+  SDL_Texture_ptr end_texture_ {nullptr, SDL_DestroyTexture};
+
+  /**
+   * @return The normal size of a match message: 24 pixels high like the original pictures, or narrower to fit
+   * @param max_w Widest it can be at its normal size (the animations make it bigger)
+   */
+  [[nodiscard]] static std::pair<float, float> message_size(SDL_Texture* texture, const float max_w) {
+    const float scale = std::min(24.0f / static_cast<float>(texture->h), max_w / static_cast<float>(texture->w));
+    return {static_cast<float>(texture->w) * scale, static_cast<float>(texture->h) * scale};
+  }
+
+
   // View objects
   SDL_Texture_ptr background_texture_ {nullptr, SDL_DestroyTexture};
   Wave wave_;
@@ -289,25 +314,41 @@ private:
     ball_view_.draw_ball(ball);
   }
 
-  /** Render the game start message in the NewGame state */
-  void render_game_start(const unsigned int frame_counter) const {
-    if (sprite_sheet_ == nullptr) {
+public:
+  /**
+   * Render the texts of the matches again, in the current language (after it changes)
+   */
+  void load_texts() {
+    if (renderer_ == nullptr || text_font_ == nullptr) {
       return;
     }
+    start_texture_ = render_outlined_text_texture(
+      renderer_, text_font_, txt::str_match_start, text_color_menu, text_color_menu_outline, outline_px);
+    ready_texture_ = render_outlined_text_texture(
+      renderer_, text_font_, txt::str_match_ready, text_color_ready, text_color_ready_outline, outline_px);
+    end_texture_ = render_outlined_text_texture(
+      renderer_, text_font_, txt::str_match_end, text_color_menu, text_color_menu_outline, outline_px);
+  }
 
-    // Estimate the message size and position for the current frame_counter
-    static constexpr int w = static_cast<int>(sprite::msg_game_start.w);
-    static constexpr int h = static_cast<int>(sprite::msg_game_start.h);
-    const int half_width = static_cast<int>(w * frame_counter / 50);
-    const int half_height = static_cast<int>(h * frame_counter / 50);
+private:
+
+  /** Render the game start message in the NewGame state: it grows from the top */
+  void render_game_start(const unsigned int frame_counter) const {
+    if (!start_texture_) {
+      return;
+    }
+    // Like the original message (96x24 at its normal size): it reaches twice that on frame 50
+    const auto [w, h] = message_size(start_texture_.get(), 200);
+    const float grow = static_cast<float>(frame_counter) / 50;
+    const float half_width = w * grow;
+    const float half_height = h * grow;
     const SDL_FRect dst = {
-      .x = static_cast<float>(216 - half_width),
-      .y = static_cast<float>(50 + 2 * half_height),
-      .w = static_cast<float>(2 * half_width),
-      .h = static_cast<float>(2 * half_height),
+      .x = screen_h_width - half_width,
+      .y = 50 + 2 * half_height,
+      .w = 2 * half_width,
+      .h = 2 * half_height,
     };
-    // Draw the "game start" message
-    SDL_RenderTexture(renderer_, sprite_sheet_, &sprite::msg_game_start, &dst);
+    SDL_RenderTexture(renderer_, start_texture_.get(), nullptr, &dst);
   }
 
   /**
@@ -316,44 +357,42 @@ private:
    */
   void render_ready_msg(const unsigned int frame_counter) const {
     // Only show the message every 5 frames (5 yes / 5 no)
-    if (!sprite_sheet_ || frame_counter / 5 % 2 == 0) {
+    if (!ready_texture_ || frame_counter / 5 % 2 == 0) {
       return;
     }
-    constexpr static SDL_FRect dst {
-      .x = 176,
+    const auto [w, h] = message_size(ready_texture_.get(), 200);
+    const SDL_FRect dst {
+      .x = screen_h_width - w / 2,
       .y = 38,
-      .w = sprite::msg_ready.w,
-      .h = sprite::msg_ready.h,
+      .w = w,
+      .h = h,
     };
-    SDL_RenderTexture(renderer_, sprite_sheet_, &sprite::msg_ready, &dst);
+    SDL_RenderTexture(renderer_, ready_texture_.get(), nullptr, &dst);
   }
 
   /** Render the game start message in the NewGame state */
   void render_game_end(const unsigned int frame_counter) const {
-    if (sprite_sheet_ == nullptr) {
+    if (!end_texture_) {
       return;
     }
-
+    const auto [w, h] = message_size(end_texture_.get(), 140);
     SDL_FRect dst = {
-      .x = 216 - sprite::msg_game_end.w / 2,
+      .x = screen_h_width - w / 2,
       .y = 50,
-      .w = sprite::msg_game_end.w,
-      .h = sprite::msg_game_end.h,
+      .w = w,
+      .h = h,
     };
     if (frame_counter < 50) {
-      // In the first frames, reduce the message size
-      // Estimate the message size and position for the current frame_counter
-      static constexpr int w = static_cast<int>(sprite::msg_game_end.w);
-      static constexpr int h = static_cast<int>(sprite::msg_game_end.h);
-      const int width_increment = 2 * static_cast<int>(w * (50 - frame_counter) / 50);
-      const int height_increment = 2 * static_cast<int>(h * (50 - frame_counter) / 50);
-      dst.x -= static_cast<float>(width_increment);
-      dst.y -= static_cast<float>(height_increment);
-      dst.w += static_cast<float>(2 * width_increment);
-      dst.h += static_cast<float>(2 * height_increment);
+      // In the first frames, it shrinks (from 5 times its size) to its normal size
+      const float shrink = static_cast<float>(50 - frame_counter) / 50;
+      const float width_increment = 2 * w * shrink;
+      const float height_increment = 2 * h * shrink;
+      dst.x -= width_increment;
+      dst.y -= height_increment;
+      dst.w += 2 * width_increment;
+      dst.h += 2 * height_increment;
     }
-    // Draw the "game start" message
-    SDL_RenderTexture(renderer_, sprite_sheet_, &sprite::msg_game_end, &dst);
+    SDL_RenderTexture(renderer_, end_texture_.get(), nullptr, &dst);
   }
 
   /** Render the players score */

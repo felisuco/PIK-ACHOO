@@ -20,6 +20,9 @@ constexpr SDL_Color text_color_menu_outline {255, 0, 0, 255};
 // Help line in the main menu: white with a black outline
 constexpr SDL_Color text_color_hint {255, 255, 255, 255};
 constexpr SDL_Color text_color_hint_outline {0, 0, 0, 255};
+// "Ready?" of each round: red with a yellow outline, like the original message
+constexpr SDL_Color text_color_ready {255, 0, 0, 255};
+constexpr SDL_Color text_color_ready_outline {255, 255, 0, 255};
 // Line above the main menu title: cyan with a dark blue outline
 constexpr SDL_Color text_color_tournament {0, 255, 255, 255};
 constexpr SDL_Color text_color_tournament_outline {0, 0, 140, 255};

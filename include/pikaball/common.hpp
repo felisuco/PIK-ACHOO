@@ -114,6 +114,11 @@ inline constexpr Text str_ctl_no_key {"Ninguna", "None", "なし", "없음"};
 inline constexpr Text str_ctl_help {"Enter: cambiar   Esc: volver", "Enter: change   Esc: back", "Enter: 変更   Esc: 戻る", "Enter: 변경   Esc: 뒤로"};
 inline constexpr Text str_ctl_help_capture {"Pulsa la tecla nueva   Esc: cancelar", "Press the new key   Esc: cancel", "新しいキーを押して   Esc: キャンセル", "새 키를 누르세요   Esc: 취소"};
 
+// Messages of a match: the start (it grows), the start of each round (it blinks) and the end
+inline constexpr Text str_match_start {"¡Empezamos!", "Start!", "スタート!", "시작!"};
+inline constexpr Text str_match_ready {"¿Listos?", "Ready?", "Ready?", "Ready?"};
+inline constexpr Text str_match_end {"¡Fin del partido!", "Game set!", "ゲームセット!", "게임 셋!"};
+
 // Side hint of the main menu (with the hit keys of each side)
 inline constexpr Text str_hint_left {"Izquierda", "Left", "左", "왼쪽"};
 inline constexpr Text str_hint_right {"Derecha", "Right", "右", "오른쪽"};

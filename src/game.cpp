@@ -76,7 +76,7 @@ Game::Game(const std::optional<net::NetConfig>& net_config, const bool fullscree
   intro_view_ = std::make_unique<view::IntroView>(
     sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(), sdl_sys_.get_justgames_logo());
   volley_view_ = std::make_unique<view::VolleyView>(
-    sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet());
+    sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(), sdl_sys_.get_font());
   create_text_views();
 
   // By default, both players are controlled by the keyboard
@@ -1475,6 +1475,7 @@ void Game::change_language(const txt::Language language) {
   settings_.language = language;
   save_settings(settings_);
   create_text_views();
+  volley_view_->load_texts();
   // The main menu, as it was: shown in full (the animation already played) with the same row selected
   menu_view_->start();
   menu_view_->change_selection(player_selection_);
