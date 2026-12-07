@@ -2,10 +2,31 @@
 #include "resources.hpp"
 #include "sdl_error.hpp"
 
+#include <algorithm>
+
 namespace pika {
 
 constexpr uint32_t sdl_init_flags = SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD;
-constexpr uint64_t sdl_window_flags = SDL_WINDOW_RESIZABLE;
+// High pixel density: on scaled (HiDPI) displays the game is drawn at the display's real resolution
+constexpr uint64_t sdl_window_flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+
+namespace {
+
+/**
+ * @return The size of the window at start, as a whole multiple of the game's size (432x304): the largest one that
+ *         fits in 90% of the primary display's usable area (3x, 1296x912, on a 1920x1080 display). At least 1x.
+ */
+int initial_window_scale() {
+  SDL_Rect bounds {};
+  const SDL_DisplayID display = SDL_GetPrimaryDisplay();
+  if (display == 0 || !SDL_GetDisplayUsableBounds(display, &bounds)) {
+    return 2;
+  }
+  const int scale = std::min(bounds.w * 9 / 10 / screen_width, bounds.h * 9 / 10 / screen_height);
+  return std::max(scale, 1);
+}
+
+} // namespace
 
 SDLSystem::SDLSystem() {
   if (!SDL_Init(sdl_init_flags)) {
@@ -31,10 +52,11 @@ void SDLSystem::init() {
 
   SDL_Window* temp_window;
   SDL_Renderer* temp_renderer;
+  const int scale = initial_window_scale();
   if (!SDL_CreateWindowAndRenderer(
         window_name,
-        screen_width,
-        screen_height,
+        screen_width * scale,
+        screen_height * scale,
         sdl_window_flags,
         &temp_window,
         &temp_renderer)
@@ -44,12 +66,14 @@ void SDLSystem::init() {
   window_.reset(temp_window);
   renderer_.reset(temp_renderer);
 
-  // Set a fixed logical size, so rendering can use fixed pixel coordinates
+  // Set a fixed logical size, so rendering can use fixed pixel coordinates. SDL scales it to the window as it
+  // draws (so the text, rendered big, stays sharp), keeping the game's aspect ratio: on a wider screen (16:9) the
+  // sides are bars of the clear color (black).
   if (!SDL_SetRenderLogicalPresentation(
     renderer_.get(),
     screen_width,
     screen_height,
-    SDL_LOGICAL_PRESENTATION_STRETCH
+    SDL_LOGICAL_PRESENTATION_LETTERBOX
   )) {
     throw sdl_error("Failed to set the renderer logical presentation");
   }
@@ -66,6 +90,24 @@ void SDLSystem::init() {
 
   // Load sprites and build the static background
   load_sprite_sheet();
+}
+
+void SDLSystem::set_fullscreen(const bool fullscreen) {
+  // Fullscreen at the desktop resolution (borderless): no video mode change, quick to toggle
+  if (!SDL_SetWindowFullscreen(window_.get(), fullscreen)) {
+    SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Could not change the fullscreen mode: %s", SDL_GetError());
+    return;
+  }
+  // The game doesn't use the mouse: hide the pointer over a fullscreen game
+  if (fullscreen) {
+    SDL_HideCursor();
+  } else {
+    SDL_ShowCursor();
+  }
+}
+
+bool SDLSystem::is_fullscreen() const {
+  return (SDL_GetWindowFlags(window_.get()) & SDL_WINDOW_FULLSCREEN) != 0;
 }
 
 void SDLSystem::load_sprite_sheet() {

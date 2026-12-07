@@ -26,8 +26,9 @@ constexpr SDL_Color text_color_selected {255, 0, 0, 255};
   const SDL_Color& text_color = text_color_white)
 {
   View::SDL_Texture_ptr text_texture {nullptr, SDL_DestroyTexture};
-  // Load the text into a temporary surface
-  SDL_Surface* text_surface = TTF_RenderText_Solid(text_font, text.c_str(), 0, text_color);
+  // Load the text into a temporary surface. Blended: antialiased edges, so the big text stays smooth when it's
+  // scaled to the screen (sharp at Full HD, not blocky)
+  SDL_Surface* text_surface = TTF_RenderText_Blended(text_font, text.c_str(), 0, text_color);
   if (text_surface == nullptr) {
     return text_texture;
   }
