@@ -5,6 +5,9 @@
 #include "sdl_error.hpp"
 #include "view/text_texture.hpp"
 
+#include <memory>
+#include <vector>
+#include <string>
 #include <cstddef>
 #include <cstdint>
 #include <algorithm>
@@ -165,6 +168,68 @@ void SDLSystem::make_skin_textures(SDL_Surface* sprites_surface) {
   }
 }
 
+namespace {
+
+/** @return A texture from a PNG image, scaled for its size: sharp pixels if it's the field's size, smooth if bigger */
+SDL_Texture* load_background(SDL_Renderer* renderer, SDL_IOStream* image, const std::string& name) {
+  SDL_Surface* surface = SDL_LoadPNG_IO(image, true);
+  if (surface == nullptr) {
+    SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Could not load the background '%s': %s", name.c_str(), SDL_GetError());
+    return nullptr;
+  }
+  if (surface->w * screen_height != surface->h * screen_width) {
+    SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "The background '%s' is %dx%d: it will look stretched (best: %dx%d, "
+                "or bigger with that shape)", name.c_str(), surface->w, surface->h, screen_width, screen_height);
+  }
+  SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
+  if (texture != nullptr) {
+    SDL_SetTextureScaleMode(texture, surface->w <= screen_width ? SDL_SCALEMODE_NEAREST : SDL_SCALEMODE_LINEAR);
+  }
+  SDL_DestroySurface(surface);
+  return texture;
+}
+
+} // namespace
+
+void SDLSystem::load_backgrounds() {
+  classic_background_.reset(
+    load_background(renderer_.get(), load_resource(background_classic_filename), background_classic_filename));
+
+  const std::unique_ptr<char, decltype(&SDL_free)> pref {SDL_GetPrefPath("butakus", "pikaball"), SDL_free};
+  if (!pref) {
+    return;
+  }
+  const std::string folder = std::string(pref.get()) + "backgrounds";
+  SDL_CreateDirectory(folder.c_str());
+  int count = 0;
+  const std::unique_ptr<char*, decltype(&SDL_free)> files {
+    SDL_GlobDirectory(folder.c_str(), "*.png", SDL_GLOB_CASEINSENSITIVE, &count), SDL_free};
+  if (!files) {
+    return;
+  }
+  // In the order of their names, so the list is the same on every run
+  std::vector<std::string> names(files.get(), files.get() + count);
+  std::ranges::sort(names);
+  for (const std::string& name : names) {
+    const std::string path = folder + "/" + name;
+    if (SDL_Texture* texture = load_background(renderer_.get(), SDL_IOFromFile(path.c_str(), "rb"), path)) {
+      player_backgrounds_.emplace_back(texture, SDL_DestroyTexture);
+      SDL_Log("Background: %s", path.c_str());
+    }
+  }
+}
+
+std::vector<SDLSystem::Background> SDLSystem::get_backgrounds() const {
+  std::vector<Background> backgrounds;
+  if (classic_background_) {
+    backgrounds.push_back({.texture = classic_background_.get(), .classic = true});
+  }
+  for (const SDL_Texture_ptr& texture : player_backgrounds_) {
+    backgrounds.push_back({.texture = texture.get(), .classic = false});
+  }
+  return backgrounds;
+}
+
 void SDLSystem::load_sprite_sheet() {
   // Load PNG from embedded data or from files. Throw if error.
   // SDL_Surface* sprites_surface = SDL_LoadPNG_IO(load_resource(sprite_sheet_filename), true);
@@ -178,6 +243,7 @@ void SDLSystem::load_sprite_sheet() {
   sprite_sheet_.reset(SDL_CreateTextureFromSurface(renderer_.get(), sprites_surface));
   SDL_SetTextureScaleMode(sprite_sheet_.get(), SDL_SCALEMODE_NEAREST);
   make_skin_textures(sprites_surface);
+  load_backgrounds();
   // Release the temporary surface object
   SDL_DestroySurface(sprites_surface);
 
@@ -205,6 +271,8 @@ void SDLSystem::load_sprite_sheet() {
 void SDLSystem::shutdown() noexcept {
   // Reverse creation order
   lemon_tile_.reset();
+  player_backgrounds_.clear();
+  classic_background_.reset();
   skin_textures_.clear();
   ctm_logo_.reset();
   justgames_logo_.reset();

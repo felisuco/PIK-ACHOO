@@ -44,6 +44,12 @@ JUSTGAMES.ES / FELISUCO a partir de [Pikachu Volley - Revamped Edition](https://
   Rosa, Sombra o Fuego. Solo cambian los colores: el juego es exactamente igual. Con dos jugadores, los dos eligen a la
   vez con sus propias teclas (izquierda/derecha y golpe cuando estén listos); la CPU lleva una al azar. El juego
   recuerda la elección de cada lado (en `settings.ini`). Las partidas en red usan el aspecto clásico.
+* **Fondos**: el fondo de las partidas es una imagen completa (`assets/images/backgrounds/classic.png`, hecha con
+  `tools/make_classic_background.py`), y puedes añadir los tuyos: copia imágenes PNG a la carpeta `backgrounds`, junto a
+  `controls.ini` (la crea el juego; en Linux `~/.local/share/butakus/pikaball/backgrounds/`, en Windows
+  `%APPDATA%\butakus\pikaball\backgrounds\`). Cada partida elige uno al azar. Tamaño: 432x304 para pixel art nítido,
+  o más grande con esa forma (como 1728x1216) para una imagen suave. La red se dibuja siempre encima, y las nubes y las
+  olas solo se mueven sobre el clásico.
 
 La Revamped Edition en la que se basa incluye:
 * **Soporte multiplataforma** usando SDL3. Compilado y probado en Windows y Linux.
