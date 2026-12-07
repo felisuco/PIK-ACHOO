@@ -3,31 +3,41 @@
 
 ---
 
-A modern C++ reimplementation of the classic Pikachu Volleyball game using SDL3.
+**PIK-ACHOO Volley** is a modern C++/SDL3 version of the classic Pikachu Volleyball game (1997), made by
+JUSTGAMES.ES / FELISUCO on top of [Pikachu Volley - Revamped Edition](https://github.com/butakus/pikaball-revamped).
 
-This is the spiritual successor of the "Pikachu Volley - Murcia LAN Party special edition".
+## History
 
-**PIK-ACHOO Volley** is a fork of [Pikachu Volley - Revamped Edition](https://github.com/butakus/pikaball-revamped)
-by JUSTGAMES.ES / FELISUCO. It adds gamepad support, stereo sound, configurable keys, sharp Full HD graphics,
-new menu music, menus drawn with a font (instead of pictures) and a credits screen.
+- **1997, the original game:** created by "SACHI SOFT / SAWAYAKAN Programmers" and "Satoshi Takenouchi".
+- **2009, Murcia LAN Party special edition:** the Murcia LAN Party team modified the sprites for their tournament.
+- **The JavaScript version:** Kyutae Lee ([gorisanson](https://github.com/gorisanson)) did some amazing work
+  reverse-engineering the game and porting the original code to Javascript:
+  [Pikachu Volleyball game](https://github.com/gorisanson/pikachu-volleyball).
+  You can even [play it online](https://gorisanson.github.io/pikachu-volleyball/en/)!
+- **2025, Revamped Edition:** Butakus adapted the original game to C++ and SDL3, heavily inspired by the
+  Javascript version, as the spiritual successor of the Murcia LAN Party special edition.
+- **2026, PIK-ACHOO Volley:** JUSTGAMES.ES / FELISUCO forked the Revamped Edition to keep improving it
+  (see [What PIK-ACHOO adds](#what-pik-achoo-adds)).
 
+## What PIK-ACHOO adds
 
-## About
+- **Gamepad support**, with hot-plugging: the first controller plays on the left, the second on the right.
+- **Stereo sound**: each sound comes from the side of the court where it happens.
+- **Configurable keys** in `controls.ini` (see [Controls](#controls)).
+- **Sharp Full HD**: the window starts as big as the screen allows, and **F11** (or `--fullscreen`) switches to
+  fullscreen, keeping the original proportions.
+- **New main menu music**.
+- **Menus drawn with a font** instead of pictures, sharp at any resolution, with the new **PIK-ACHOO Volley** title.
+- **Credits** and **Exit** (Salir) in the main menu.
 
-The original game was created by "SACHI SOFT / SAWAYAKAN Programmers" and "Satoshi Takenouchi" in 1997.
-A few years ago, Kyutae Lee  ([gorisanson](https://github.com/gorisanson)) did some amazing work reverse-engineering the game and porting the original code to Javascript: [Pikachu Volleyball game](https://github.com/gorisanson/pikachu-volleyball).
-You can even [play it online](https://gorisanson.github.io/pikachu-volleyball/en/)!
-
-This project is a C++ adaptation of the original game using SDL3, heavily inspired by the Javascript version.
-
-
-This "Revamped" version features:
+The Revamped Edition it is based on features:
 - **Cross-platform support** using SDL3. Built and tested on Windows and Linux.
 - **Two build options**: a portable build with embedded assets (easy to move around, just like the original game) and the default build with assets in a directory (easier to mod and experiment with the game files).
 - **Special sprites** modified by the Murcia LAN Party team in 2009.
 
 ## Download
-You can download the game for Windows and Linux from the [Releases](https://github.com/butakus/pikaball-revamped/releases) page.
+PIK-ACHOO Volley has no downloads yet: build it following [docs/BUILDING.md](docs/BUILDING.md).
+The Revamped Edition it is based on can be downloaded for Windows and Linux from its [Releases](https://github.com/butakus/pikaball-revamped/releases) page:
 
 ### Windows:
 Download the `pikaball_revamped.exe` file and run it!
@@ -52,10 +62,11 @@ You can launch the game by clicking on the icon, or by running this in the termi
 - AI opponent for single-player mode
 - Network play against another computer (**En red** in the main menu): one player creates the game, the other joins
   it with the address shown on the host's screen. See [docs/NETWORKING.md](docs/NETWORKING.md).
-- Original sound effects and music, and new music for the main menu
+- Original sound effects and music, in stereo, and new music for the main menu
 - Menus drawn with a pixel font (Raster Forge by GGBotNet, CC0, with
   Spanish accents added by `tools/add_font_accents.py`), sharp at any resolution
-- Credits screen (**Créditos** in the main menu): Enter or Esc goes back
+- Credits screen (**Créditos** in the main menu): Enter or Esc goes back. **Salir** closes the game
+- Configurable keys, and sharp graphics at any window size or in fullscreen (Full HD and beyond)
 - Murcia LAN Party 2009 custom sprites (plus some new ones)
 - Cross-platform support (Windows, Linux)
 - Two build options available: portable embedded-assets builds and the default directory-based assets build for easier modding
