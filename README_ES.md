@@ -40,6 +40,10 @@ JUSTGAMES.ES / FELISUCO a partir de [Pikachu Volley - Revamped Edition](https://
 * **Limones en el menú principal**: el fondo es un damero del pikachu sentado y un limón en pixel art.
 * **Menú del lado en un jugador**: eliges el lado del campo (izquierda o derecha) antes de la partida, y juegas con
   cualquier teclado o mando.
+* **Skins**: tras elegir el modo de juego, cada jugador elige el aspecto de su Pikachu: Clásico, Naranja, Hielo, Lima,
+  Rosa, Sombra o Fuego. Solo cambian los colores: el juego es exactamente igual. Con dos jugadores, los dos eligen a la
+  vez con sus propias teclas (izquierda/derecha y golpe cuando estén listos); la CPU lleva una al azar. El juego
+  recuerda la elección de cada lado (en `settings.ini`). Las partidas en red usan el aspecto clásico.
 
 La Revamped Edition en la que se basa incluye:
 * **Soporte multiplataforma** usando SDL3. Compilado y probado en Windows y Linux.

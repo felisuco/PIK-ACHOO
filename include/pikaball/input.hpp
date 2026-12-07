@@ -1,6 +1,7 @@
 #ifndef PIKA_INPUT_HPP
 #define PIKA_INPUT_HPP
 
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -15,6 +16,10 @@ struct MenuInput {
   bool enter_left = false;
   bool enter_right = false;
   bool enter = false;  // Will be true if any of the other two are true
+  // Left and right of each player's keys (or gamepad): [0] the left player's, [1] the right player's.
+  // left and right are true if either player's is.
+  std::array<bool, 2> side_left {};
+  std::array<bool, 2> side_right {};
   // Text typed while the text input is on (an address in the network menu), and Backspace
   std::string text;
   bool erase = false;

@@ -1,6 +1,9 @@
 #ifndef PIKA_GAME_HPP
 #define PIKA_GAME_HPP
 
+#include <cstddef>
+#include <array>
+#include <random>
 #include <cstdint>
 #include <mutex>
 #include <optional>
@@ -19,6 +22,7 @@
 #include "view/credits_view.hpp"
 #include "view/controls_view.hpp"
 #include "view/side_select_view.hpp"
+#include "view/skin_select_view.hpp"
 #include "sdl_system.hpp"
 #include "key_bindings.hpp"
 #include "settings.hpp"
@@ -94,6 +98,14 @@ private:
   // both sides move the human player, see apply_tick_input)
   FieldSide side_select_ {FieldSide::Left};
   bool single_player_ {false};
+  std::unique_ptr<view::SkinSelectView> skin_select_view_ {nullptr};
+  // The skins menu: each side's skin, whether it's chosen, whether it's the computer's; its Pikachus' animation
+  std::array<std::size_t, 2> skin_select_ {};
+  std::array<bool, 2> skin_ready_ {};
+  std::array<bool, 2> skin_cpu_ {};
+  unsigned int skin_frame_ {0};
+  // For the computer's skin (only the look: local, not the game's random numbers)
+  std::mt19937 skin_random_ {std::random_device {}()};
   // Controls menu (over the options menu): open, its selected row, the player whose keys it shows, and whether it
   // waits for a new key (captured_key_ gets the next key pressed, see compile_events)
   bool controls_menu_open_ {false};
@@ -360,6 +372,14 @@ private:
    * @param tick This frame's input (Esc is its pause toggle)
    */
   void side_select_state(const TickInput& tick);
+  /** Open the skins menu, after the game mode (and the side, in single player) */
+  void open_skin_select();
+  /**
+   * Choose the look of the players (left/right, then the hit key: ready). Esc goes back. When every player is
+   * ready, the match starts.
+   * @param tick This frame's input (Esc is its pause toggle)
+   */
+  void skin_select_state(const TickInput& tick);
   /** Go to the network menu, over the main menu */
   void enter_network_menu();
   /** Turn the text input on or off (an on-screen keyboard may come with it) */

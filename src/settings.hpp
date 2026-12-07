@@ -1,6 +1,8 @@
 #ifndef PIKA_SETTINGS_HPP
 #define PIKA_SETTINGS_HPP
 
+#include <array>
+#include <cstddef>
 #include <optional>
 
 #include "pikaball/common.hpp"
@@ -16,6 +18,8 @@ struct Settings {
   bool fullscreen {true};
   // Language of the texts (Config > Idioma). None: the system's (see system_language).
   std::optional<txt::Language> language {};
+  // The last skin (look) chosen for each side's player, left and right: indexes of pika::skins
+  std::array<std::size_t, 2> skins {};
 };
 
 /** @return The system's language if the game has it (Spanish, English, Japanese, Korean), or else Spanish */
