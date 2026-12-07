@@ -61,18 +61,18 @@ The Revamped Edition it is based on features:
 - **Special sprites** modified by the Murcia LAN Party team in 2009.
 
 ## Download
-Download PIK-ACHOO Volley for Windows and Linux from the [latest release](https://github.com/felisuco/PIK-ACHOO/releases/latest):
+Download PIK-ACHOO Volley for Windows and Linux (the links always give the [latest release](https://github.com/felisuco/PIK-ACHOO/releases/latest)). It also has its page on [JustGames](https://www.justgames.es/juegos/pik-achoo-volley/).
 
 | System | File |
 |---|---|
-| Windows | `PIK-ACHOO-Volley-<version>-windows.exe`: a single file, nothing to install. Download it and run it! |
-| Windows | `PIK-ACHOO-Volley-<version>-windows.zip`: the game with its files in folders |
-| Linux (any distribution) | `PIK-ACHOO-Volley-<version>-linux-x86_64.flatpak` |
-| Linux (recent distributions) | `PIK-ACHOO-Volley-<version>-linux-x86_64`: a single file (needs glibc 2.43 or newer) |
+| Windows | [`PIK-ACHOO-Volley-windows.exe`](https://github.com/felisuco/PIK-ACHOO/releases/latest/download/PIK-ACHOO-Volley-windows.exe): a single file, nothing to install. Download it and run it! |
+| Windows | [`PIK-ACHOO-Volley-windows.zip`](https://github.com/felisuco/PIK-ACHOO/releases/latest/download/PIK-ACHOO-Volley-windows.zip): the game with its files in folders |
+| Linux (any distribution) | [`PIK-ACHOO-Volley-linux-x86_64.flatpak`](https://github.com/felisuco/PIK-ACHOO/releases/latest/download/PIK-ACHOO-Volley-linux-x86_64.flatpak) |
+| Linux (recent distributions) | [`PIK-ACHOO-Volley-linux-x86_64`](https://github.com/felisuco/PIK-ACHOO/releases/latest/download/PIK-ACHOO-Volley-linux-x86_64): a single file (needs glibc 2.43 or newer) |
 
 Install the Flatpak with this command:
 
-```flatpak --user install PIK-ACHOO-Volley-<version>-linux-x86_64.flatpak```
+```flatpak --user install PIK-ACHOO-Volley-linux-x86_64.flatpak```
 
 The flatpak will create a `.desktop` entry for you.
 You can launch the game by clicking on the icon, or by running this in the terminal:

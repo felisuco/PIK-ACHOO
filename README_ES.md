@@ -63,19 +63,19 @@ La Revamped Edition en la que se basa incluye:
 
 ## Descarga
 
-Descarga PIK-ACHOO Volley para Windows y Linux desde la [última release](https://github.com/felisuco/PIK-ACHOO/releases/latest):
+Descarga PIK-ACHOO Volley para Windows y Linux (los enlaces dan siempre la [última versión](https://github.com/felisuco/PIK-ACHOO/releases/latest)). También tiene su página en [JustGames](https://www.justgames.es/juegos/pik-achoo-volley/).
 
 | Sistema | Archivo |
 |---|---|
-| Windows | `PIK-ACHOO-Volley-<versión>-windows.exe`: un solo archivo, sin instalar. ¡Descárgalo y ejecútalo! |
-| Windows | `PIK-ACHOO-Volley-<versión>-windows.zip`: el juego con sus archivos en carpetas |
-| Linux (cualquier distribución) | `PIK-ACHOO-Volley-<versión>-linux-x86_64.flatpak` |
-| Linux (distribuciones recientes) | `PIK-ACHOO-Volley-<versión>-linux-x86_64`: un solo archivo (necesita glibc 2.43 o posterior) |
+| Windows | [`PIK-ACHOO-Volley-windows.exe`](https://github.com/felisuco/PIK-ACHOO/releases/latest/download/PIK-ACHOO-Volley-windows.exe): un solo archivo, sin instalar. ¡Descárgalo y ejecútalo! |
+| Windows | [`PIK-ACHOO-Volley-windows.zip`](https://github.com/felisuco/PIK-ACHOO/releases/latest/download/PIK-ACHOO-Volley-windows.zip): el juego con sus archivos en carpetas |
+| Linux (cualquier distribución) | [`PIK-ACHOO-Volley-linux-x86_64.flatpak`](https://github.com/felisuco/PIK-ACHOO/releases/latest/download/PIK-ACHOO-Volley-linux-x86_64.flatpak) |
+| Linux (distribuciones recientes) | [`PIK-ACHOO-Volley-linux-x86_64`](https://github.com/felisuco/PIK-ACHOO/releases/latest/download/PIK-ACHOO-Volley-linux-x86_64): un solo archivo (necesita glibc 2.43 o posterior) |
 
 Instala el Flatpak con este comando:
 
 ```bash
-flatpak --user install PIK-ACHOO-Volley-<versión>-linux-x86_64.flatpak
+flatpak --user install PIK-ACHOO-Volley-linux-x86_64.flatpak
 ```
 
 El flatpak creará una entrada `.desktop`.
