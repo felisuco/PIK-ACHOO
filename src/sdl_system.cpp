@@ -1,8 +1,10 @@
 #include "sdl_system.hpp"
 #include "resources.hpp"
 #include "sdl_error.hpp"
+#include "view/text_texture.hpp"
 
 #include <algorithm>
+#include <utility>
 
 namespace pika {
 
@@ -87,6 +89,14 @@ void SDLSystem::init() {
   {
     throw sdl_error(std::string("Failed to load TTF font '") + text_font_filename + "'");
   }
+  // The Japanese and Korean characters come from a second font. Without it, those texts show empty boxes.
+  text_font_cjk_.reset(TTF_OpenFontIO(load_resource(text_font_cjk_filename), true, text_font_cjk_size));
+  if (!text_font_cjk_ || !TTF_AddFallbackFont(text_font_.get(), text_font_cjk_.get())) {
+    SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "No Japanese/Korean font '%s': %s", text_font_cjk_filename,
+                SDL_GetError());
+  } else {
+    view::text_fallback_font = text_font_cjk_.get();
+  }
 
   // Load sprites and build the static background
   load_sprite_sheet();
@@ -124,12 +134,37 @@ void SDLSystem::load_sprite_sheet() {
   SDL_SetTextureScaleMode(sprite_sheet_.get(), SDL_SCALEMODE_NEAREST);
   // Release the temporary surface object
   SDL_DestroySurface(sprites_surface);
+
+  // The lemon of the menu background, pixel art like the sprites. Without it, the background is all pikachus.
+  if (SDL_Surface* lemon_surface = SDL_LoadPNG_IO(load_resource(lemon_tile_filename), true)) {
+    lemon_tile_.reset(SDL_CreateTextureFromSurface(renderer_.get(), lemon_surface));
+    SDL_SetTextureScaleMode(lemon_tile_.get(), SDL_SCALEMODE_NEAREST);
+    SDL_DestroySurface(lemon_surface);
+  } else {
+    SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Could not load '%s': %s", lemon_tile_filename, SDL_GetError());
+  }
+
+  // The logos of the intro: if one can't be loaded, the intro goes without it
+  for (auto [texture, filename] : {std::pair{&justgames_logo_, justgames_logo_filename},
+                                   std::pair{&ctm_logo_, ctm_logo_filename}}) {
+    if (SDL_Surface* logo_surface = SDL_LoadPNG_IO(load_resource(filename), true)) {
+      texture->reset(SDL_CreateTextureFromSurface(renderer_.get(), logo_surface));
+      SDL_DestroySurface(logo_surface);
+    } else {
+      SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Could not load '%s': %s", filename, SDL_GetError());
+    }
+  }
 }
 
 void SDLSystem::shutdown() noexcept {
   // Reverse creation order
+  lemon_tile_.reset();
+  ctm_logo_.reset();
+  justgames_logo_.reset();
   sprite_sheet_.reset();
   text_font_.reset();
+  view::text_fallback_font = nullptr;
+  text_font_cjk_.reset();
   sound_.reset();
   renderer_.reset();
   window_.reset();

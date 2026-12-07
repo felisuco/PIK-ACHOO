@@ -6,6 +6,7 @@
 #include <memory>
 #include <string_view>
 
+#include <pikaball/common.hpp>
 #include <pikaball/config_file.hpp>
 
 namespace pika {
@@ -127,23 +128,17 @@ KeyBindings apply_config(const ConfigFile& config, const std::string& path) {
   return bindings;
 }
 
-/** @return "Label: key / key" for a player's hit keys, or empty if both are unbound */
-std::string side_hint(const char* label, const PlayerKeys& keys) {
-  std::string names;
-  for (const SDL_Scancode key : {keys.hit, keys.hit_alt}) {
-    if (key == SDL_SCANCODE_UNKNOWN) {
-      continue;
-    }
-    names += (names.empty() ? "" : " / ") + key_display_name(key);
-  }
-  return names.empty() ? std::string{} : std::string(label) + ": " + names;
-}
-
 } // namespace
 
 std::string key_display_name(const SDL_Scancode key) {
+  if (key == SDL_SCANCODE_UNKNOWN) {
+    return txt::str_ctl_no_key;
+  }
+  // The keys are labelled in English: other languages use their SDL names
+  if (txt::language != txt::Language::Es) {
+    return SDL_GetScancodeName(key);
+  }
   switch (key) {
-    case SDL_SCANCODE_UNKNOWN: return "Ninguna";
     case SDL_SCANCODE_SPACE: return "Espacio";
     case SDL_SCANCODE_RETURN: return "Enter";
     case SDL_SCANCODE_KP_ENTER: return "Enter num.";
@@ -174,15 +169,6 @@ bool save_key_bindings(const KeyBindings& bindings) {
   }
   SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "Saved the controls to %s", path.c_str());
   return true;
-}
-
-std::string side_hint_text(const KeyBindings& bindings) {
-  const std::string left = side_hint("Izquierda", bindings.left);
-  const std::string right = side_hint("Derecha", bindings.right);
-  if (left.empty() || right.empty()) {
-    return left + right;
-  }
-  return left + "  —  " + right;
 }
 
 std::string controls_file_text(const KeyBindings& bindings) {

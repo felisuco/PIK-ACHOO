@@ -70,7 +70,7 @@ public:
       return;
     }
     title_texture_ = load_text_texture(renderer_, text_font_, txt::str_ctl_title);
-    const std::array<const char*, row_count> names {
+    const std::array<txt::Text, row_count> names {
       txt::str_ctl_player, txt::str_ctl_left, txt::str_ctl_right, txt::str_ctl_up, txt::str_ctl_down,
       txt::str_ctl_hit, txt::str_ctl_hit_alt, txt::str_ctl_reset};
     for (std::size_t row = 0; row < row_count; ++row) {

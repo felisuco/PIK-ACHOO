@@ -49,6 +49,9 @@ public:
    * @return a non-owning pointer to the SDL texture with the sprite sheet
    */
   [[nodiscard]] SDL_Texture* get_sprite_sheet() const { return sprite_sheet_.get(); }
+  [[nodiscard]] SDL_Texture* get_justgames_logo() const { return justgames_logo_.get(); }
+  [[nodiscard]] SDL_Texture* get_ctm_logo() const { return ctm_logo_.get(); }
+  [[nodiscard]] SDL_Texture* get_lemon_tile() const { return lemon_tile_.get(); }
 
   /**
    * Switch between a window and fullscreen (at the desktop resolution). The mouse pointer is hidden in fullscreen.
@@ -63,9 +66,15 @@ private:
   SDL_Renderer_ptr renderer_ {nullptr, SDL_DestroyRenderer};
   std::unique_ptr<PikaSound> sound_ {nullptr};
   TTF_Font_ptr text_font_ {nullptr, TTF_CloseFont};
+  // Fallback of text_font_ for the Japanese and Korean characters. Closed after it.
+  TTF_Font_ptr text_font_cjk_ {nullptr, TTF_CloseFont};
 
   // Objects
   SDL_Texture_ptr sprite_sheet_ {nullptr, SDL_DestroyTexture};
+  // A big picture, drawn smaller: scaled smoothly (not by nearest pixel like the sprites)
+  SDL_Texture_ptr justgames_logo_ {nullptr, SDL_DestroyTexture};
+  SDL_Texture_ptr ctm_logo_ {nullptr, SDL_DestroyTexture};
+  SDL_Texture_ptr lemon_tile_ {nullptr, SDL_DestroyTexture};
 
   /**
    * Create everything after SDL_Init (must be called after SDL_Init).

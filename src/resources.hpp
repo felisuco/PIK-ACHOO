@@ -16,6 +16,12 @@ namespace pika {
 
 // Game assets: Filenames are also used as resource keys
 static constexpr char sprite_sheet_filename [] = "assets/images/sprite_sheet.png";
+// Logo of JustGames (www.justgames.es), the first screen of the intro
+static constexpr char justgames_logo_filename [] = "assets/images/justgames_logo.png";
+// Logo of CTM (Chimuelos Taxidermistas en Motonieve), the LAN party clan: the second screen of the intro
+static constexpr char ctm_logo_filename [] = "assets/images/ctm_logo.png";
+// Lemon of the main menu background: alternates with the sitting pikachu (same size, 104x104, and background)
+static constexpr char lemon_tile_filename [] = "assets/images/lemon_tile.png";
 // Music of the matches: one of them, chosen at random, at the start of each match (made with Suno):
 // "Volleyball Arcade" (two versions) and "Volleyball Rally"
 static constexpr char music_game_1_filename [] = "assets/sounds/game_music_1.mp3";
@@ -31,15 +37,22 @@ static constexpr char sound_pipikachu_filename [] = "assets/sounds/pipikachu.wav
 static constexpr char sound_ball_hit_filename [] = "assets/sounds/ball_hit.wav";
 static constexpr char sound_ball_ground_filename [] = "assets/sounds/ball_ground.wav";
 static constexpr char text_font_filename [] = "assets/font.ttf";
+// Japanese and Korean characters, which the main font doesn't have (see tools/make_cjk_font.py)
+static constexpr char text_font_cjk_filename [] = "assets/font_cjk.otf";
 
 static constexpr unsigned int text_font_size = 45;
+// The Japanese and Korean font, a bit smaller: its characters as high as the main font's capitals, within its line
+static constexpr unsigned int text_font_cjk_size = 35;
 
 #ifdef PIKA_EMBED_ASSETS
 namespace embed {
 
-static const std::array<pika::b::EmbedInternal::EmbeddedFile, 13> resource_list {
+static const std::array<pika::b::EmbedInternal::EmbeddedFile, 17> resource_list {
   {
     { pika::b::embed<"assets/images/sprite_sheet.png">() },
+    { pika::b::embed<"assets/images/justgames_logo.png">() },
+    { pika::b::embed<"assets/images/ctm_logo.png">() },
+    { pika::b::embed<"assets/images/lemon_tile.png">() },
     { pika::b::embed<"assets/sounds/game_music_1.mp3">() },
     { pika::b::embed<"assets/sounds/game_music_2.mp3">() },
     { pika::b::embed<"assets/sounds/game_music_3.mp3">() },
@@ -52,6 +65,7 @@ static const std::array<pika::b::EmbedInternal::EmbeddedFile, 13> resource_list 
     { pika::b::embed<"assets/sounds/ball_hit.wav">() },
     { pika::b::embed<"assets/sounds/ball_ground.wav">() },
     { pika::b::embed<"assets/font.ttf">() },
+    { pika::b::embed<"assets/font_cjk.otf">() },
   }
 };
 

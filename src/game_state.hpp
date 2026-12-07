@@ -13,6 +13,7 @@ enum class GameState {
   NetworkNotice,   // Network game over: a message (the other machine left), then the intro
   NetworkMenu,     // Menu of the network game: host or join, and their options
   Credits,         // The credits, over the main menu
+  SideSelect,      // Single player: the side of the field to play on, over the main menu
 };
 
 /** Menu sub-states */
@@ -46,10 +47,27 @@ enum class OptionMenuSelection {
   Speed = 0,
   Points = 1,
   Music = 2,
-  Controls = 3,  // Opens the controls menu
-  Leave = 4,  // In a match only
+  Screen = 3,  // Window or fullscreen
+  Language = 4,
+  Controls = 5,  // Opens the controls menu
+  Leave = 6,  // In a match only
 };
-template <> inline constexpr int option_count<OptionMenuSelection> = 5;
+template <> inline constexpr int option_count<OptionMenuSelection> = 7;
+
+// In the order of txt::Language
+enum class LanguageOptionSelection {
+  Es = 0,
+  En = 1,
+  Ja = 2,
+  Ko = 3,
+};
+template <> inline constexpr int option_count<LanguageOptionSelection> = 4;
+
+enum class ScreenOptionSelection {
+  Window = 0,
+  Fullscreen = 1,
+};
+template <> inline constexpr int option_count<ScreenOptionSelection> = 2;
 
 enum class SpeedOptionSelection {
   Slow = 0,

@@ -31,8 +31,14 @@ JUSTGAMES.ES / FELISUCO on top of [Pikachu Volley - Revamped Edition](https://gi
   versions, and "Volleyball Rally"), one of them chosen at random at the start of each match.
 - **Menus drawn with a font** instead of pictures, sharp at any resolution, with the new **PIK-ACHOO Volley** title.
 - **Config**, **Credits** (Créditos) and **Exit** (Salir) in the main menu. Config opens the options menu (speed,
-  points and music), the same as **Esc**.
-- **Side hint**: with **1 Jugador** selected, the menu shows which key plays on each side (with your keys).
+  points, music, fullscreen or window, language, and controls), the same as **Esc**.
+- **Spanish, English, Japanese and Korean**: **Idioma** (Language) in the options menu (ES / EN / JP / KR). The
+  first time, the game uses the system's language (Spanish if it's none of these four), and then remembers the choice (in `settings.ini`).
+- **New intro**: the game starts with the [JustGames](https://www.justgames.es) logo (and its web address) and the
+  logo of CTM, our LAN party clan (Chimuelos Taxidermistas en Motonieve), before the original intro screen.
+- **Lemons in the main menu**: the background is a checkerboard of the sitting pikachu and a pixel-art lemon.
+- **Side menu in single player**: choose the side of the field (left or right) before the match, and play it with
+  any keys or gamepad.
 
 The Revamped Edition it is based on features:
 - **Cross-platform support** using SDL3. Built and tested on Windows and Linux.
@@ -63,9 +69,8 @@ You can launch the game by clicking on the icon, or by running this in the termi
 - Classic Pikachu Volleyball gameplay
 - Keyboard controls for player input
 - Gamepad / controller support, with hot-plugging (play with a keyboard or a controller, or mix both)
-- AI opponent for single-player mode. Your side is the one of the key that confirms **1 Jugador**: the left player's
-  hit key (**Z** / **Space**) plays on the left, the right player's (**Enter**) on the right. The menu shows these keys
-  under the rows.
+- AI opponent for single-player mode. After **1 Jugador**, a menu asks which side of the field you play on (left or
+  right); you can play with either player's keys or with a gamepad.
 - Network play against another computer (**En red** in the main menu): one player creates the game, the other joins
   it with the address shown on the host's screen. See [docs/NETWORKING.md](docs/NETWORKING.md).
 - Original sound effects, in stereo, and new music: one song for the main menu and three for the matches
@@ -102,13 +107,15 @@ You can launch the game by clicking on the icon, or by running this in the termi
 - Movement: **D-pad** or **left stick**
 - Hit / confirm: bottom face button (**A** / **Cross**) or right face button (**B** / **Circle**)
 - Pause / options menu: **Start**
-- A controller's input is merged with its side's keyboard, so you can play with either (handy for picking the side in single-player: hit with the controller to play its side).
+- A controller's input is merged with its side's keyboard, so you can play with either.
 
 **Other:**
 - Both left and right player controls (keyboard or gamepad) can be used to navigate the menus.
 - The **Esc** key pauses the game and opens a menu to change the game options (speed, points, and music). In the main menu, **Config** opens it too.
 - The **F3** key toggles a small panel that displays the current FPS, and the ping in a network game.
-- The **F11** key switches between a window and fullscreen. Run the game with `--fullscreen` to start in fullscreen.
+- The game starts in fullscreen. The **F11** key switches between a window and fullscreen, and so does **Pantalla**
+  (Ventana / Completa) in the options menu. The game remembers it: it starts the next time as you left it (in
+  `settings.ini`, next to `controls.ini`). Run the game with `--fullscreen` to start in fullscreen anyway.
   The game keeps its original proportions: on a wide (16:9) screen there are black bars at the sides.
 
 ## Build
@@ -122,3 +129,5 @@ If you want to build the game yourself, follow the instructions in [docs/BUILDIN
 - **C++ Revamped Version**: Butakus (2025)
 - **PIK-ACHOO Volley**: (C) 2026 JUSTGAMES.ES / FELISUCO
 - **Font**: Raster Forge, by GGBotNet (CC0)
+- **Japanese and Korean font**: Noto Sans CJK JP (SIL Open Font License 1.1), cut down to the game's characters by
+  `tools/make_cjk_font.py`. See `assets/font_cjk_LICENSE.txt`.

@@ -31,9 +31,15 @@ JUSTGAMES.ES / FELISUCO a partir de [Pikachu Volley - Revamped Edition](https://
   Arcade", en dos versiones, y "Volleyball Rally"), una de ellas elegida al azar al empezar cada partida.
 * **Menús dibujados con una fuente** en lugar de imágenes, nítidos a cualquier resolución, con el nuevo título
   **PIK-ACHOO Volley**.
-* **Config**, **Créditos** y **Salir** en el menú principal. Config abre el menú de opciones (velocidad, puntos y
-  música), igual que **Esc**.
-* **Aviso del lado**: con **1 Jugador** marcado, el menú muestra qué tecla juega en cada lado (con tus teclas).
+* **Config**, **Créditos** y **Salir** en el menú principal. Config abre el menú de opciones (velocidad, puntos,
+  música, pantalla completa o ventana, idioma y controles), igual que **Esc**.
+* **Español, inglés, japonés y coreano**: **Idioma** en el menú de opciones (ES / EN / JP / KR). La primera vez el
+  juego usa el idioma del sistema (español si no es ninguno de los cuatro) y luego recuerda lo elegido (en `settings.ini`).
+* **Intro nueva**: el juego arranca con el logo de [JustGames](https://www.justgames.es) (y su web) y el de CTM,
+  nuestro clan de LAN parties (Chimuelos Taxidermistas en Motonieve), antes de la pantalla de inicio original.
+* **Limones en el menú principal**: el fondo es un damero del pikachu sentado y un limón en pixel art.
+* **Menú del lado en un jugador**: eliges el lado del campo (izquierda o derecha) antes de la partida, y juegas con
+  cualquier teclado o mando.
 
 La Revamped Edition en la que se basa incluye:
 * **Soporte multiplataforma** usando SDL3. Compilado y probado en Windows y Linux.
@@ -71,9 +77,8 @@ flatpak run io.github.butakus.pikaball
 * Jugabilidad clásica del *Pikachu Volleyball*.
 * Control de los jugadores por teclado.
 * Soporte de mando / gamepad, con conexión en caliente (juega con teclado o mando, o mezcla ambos).
-* Modo de un solo jugador contra oponente IA. Juegas en el lado de la tecla con la que confirmas **1 Jugador**: la de
-  golpe del jugador izquierdo (**Z** / **Espacio**) para jugar a la izquierda, la del derecho (**Enter**) para jugar a la
-  derecha. El menú muestra esas teclas debajo de las opciones.
+* Modo de un solo jugador contra oponente IA. Tras **1 Jugador**, un menú pregunta en qué lado del campo juegas
+  (izquierda o derecha); puedes jugar con las teclas de cualquiera de los dos jugadores o con un mando.
 * Partidas en red contra otro ordenador (**En red** en el menú principal): un jugador crea la partida y el otro se une
   con la dirección que aparece en la pantalla del anfitrión. Ver [docs/NETWORKING.md](docs/NETWORKING.md).
 * Efectos de sonido originales, en estéreo, y música nueva: una canción para el menú principal y tres para las partidas.
@@ -114,14 +119,16 @@ flatpak run io.github.butakus.pikaball
 * Movimiento: **cruceta (D-pad)** o **stick izquierdo**
 * Golpe / confirmar: botón inferior (**A** / **Cruz**) o botón derecho (**B** / **Círculo**)
 * Pausa / menú de opciones: **Start**
-* La entrada de un mando se combina con el teclado de su lado, así que puedes jugar con cualquiera de los dos (útil para elegir lado en un jugador: golpea con el mando para jugar en su lado).
+* La entrada de un mando se combina con el teclado de su lado, así que puedes jugar con cualquiera de los dos.
 
 **Otros:**
 
 * Los controles de ambos jugadores (teclado o mando) se pueden usar para navegar por los menús.
 * La tecla **Esc** pausa el juego y abre un menú para cambiar las opciones del juego (velocidad, puntos y música). En el menú principal también lo abre **Config**.
 * La tecla **F3** alterna un pequeño panel que muestra los FPS actuales, y el ping en una partida en red.
-* La tecla **F11** cambia entre ventana y pantalla completa. Ejecuta el juego con `--fullscreen` para empezar en pantalla completa.
+* El juego arranca en pantalla completa. La tecla **F11** cambia entre ventana y pantalla completa, igual que
+  **Pantalla** (Ventana / Completa) en el menú de opciones. El juego lo recuerda: la próxima vez arranca como lo dejaste (en `settings.ini`, junto a `controls.ini`).
+  Ejecuta el juego con `--fullscreen` para empezar en pantalla completa de todos modos.
   El juego mantiene sus proporciones originales: en una pantalla panorámica (16:9) quedan bandas negras a los lados.
 
 ## Compilación (Build)
@@ -135,3 +142,5 @@ Si quieres compilar el juego desde fuente, sigue las instrucciones que aparecen 
 * **Versión "Revamped" en C++**: Butakus (2025)
 * **PIK-ACHOO Volley**: (C) 2026 JUSTGAMES.ES / FELISUCO
 * **Fuente**: Raster Forge, de GGBotNet (CC0)
+* **Fuente japonesa y coreana**: Noto Sans CJK JP (SIL Open Font License 1.1), recortada a los caracteres del juego
+  con `tools/make_cjk_font.py`. Ver `assets/font_cjk_LICENSE.txt`.

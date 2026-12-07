@@ -32,6 +32,7 @@ target_sources(${PROJECT_NAME} PRIVATE
     sdl_system.cpp
     game.cpp
     key_bindings.cpp
+    settings.cpp
     $<$<PLATFORM_ID:Windows>:${PROJECT_BINARY_DIR}/pikaball-revamped.rc>
 )
 target_include_directories(${PROJECT_NAME} PUBLIC
@@ -63,6 +64,9 @@ if (PIKA_EMBED_ASSETS)
     include(${PROJECT_SOURCE_DIR}/cmake/pika_embed.cmake)
     pika_embed(${PROJECT_NAME}
         ${PROJECT_SOURCE_DIR}/assets/images/sprite_sheet.png
+        ${PROJECT_SOURCE_DIR}/assets/images/justgames_logo.png
+        ${PROJECT_SOURCE_DIR}/assets/images/ctm_logo.png
+        ${PROJECT_SOURCE_DIR}/assets/images/lemon_tile.png
         ${PROJECT_SOURCE_DIR}/assets/sounds/game_music_1.mp3
         ${PROJECT_SOURCE_DIR}/assets/sounds/game_music_2.mp3
         ${PROJECT_SOURCE_DIR}/assets/sounds/game_music_3.mp3
@@ -75,6 +79,7 @@ if (PIKA_EMBED_ASSETS)
         ${PROJECT_SOURCE_DIR}/assets/sounds/ball_hit.wav
         ${PROJECT_SOURCE_DIR}/assets/sounds/ball_ground.wav
         ${PROJECT_SOURCE_DIR}/assets/font.ttf
+        ${PROJECT_SOURCE_DIR}/assets/font_cjk.otf
     )
 endif()
 

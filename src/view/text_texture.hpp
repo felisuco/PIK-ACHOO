@@ -17,9 +17,9 @@ constexpr SDL_Color text_color_selected {255, 0, 0, 255};
 // Main menu rows, like the original messages: yellow with a red outline
 constexpr SDL_Color text_color_menu {255, 255, 0, 255};
 constexpr SDL_Color text_color_menu_outline {255, 0, 0, 255};
-// Help line in the main menu: white with a black outline
-constexpr SDL_Color text_color_hint {255, 255, 255, 255};
-constexpr SDL_Color text_color_hint_outline {0, 0, 0, 255};
+// "Ready?" of each round: red with a yellow outline, like the original message
+constexpr SDL_Color text_color_ready {255, 0, 0, 255};
+constexpr SDL_Color text_color_ready_outline {255, 255, 0, 255};
 // Line above the main menu title: cyan with a dark blue outline
 constexpr SDL_Color text_color_tournament {0, 255, 255, 255};
 constexpr SDL_Color text_color_tournament_outline {0, 0, 140, 255};
@@ -50,6 +50,12 @@ constexpr SDL_Color text_color_tournament_outline {0, 0, 140, 255};
 }
 
 /**
+ * The fallback font of the text font (the Japanese and Korean characters), set by the SDL system. SDL_ttf draws the outline of
+ * a font's fallback only if the fallback has it too, so render_outlined_text_texture sets it on both.
+ */
+inline TTF_Font* text_fallback_font {nullptr};
+
+/**
  * Render a text with an outline (like the original menu messages: yellow letters with a red border) into a new
  * texture. Does not throw.
  * @param outline_px Width of the outline, in pixels of the rendered text (the font's pixel is size / 8)
@@ -69,8 +75,14 @@ constexpr SDL_Color text_color_tournament_outline {0, 0, 140, 255};
   // outline setting back afterwards.
   const int previous_outline = TTF_GetFontOutline(text_font);
   TTF_SetFontOutline(text_font, outline_px);
+  if (text_fallback_font != nullptr) {
+    TTF_SetFontOutline(text_fallback_font, outline_px);
+  }
   SDL_Surface* back = TTF_RenderText_Blended(text_font, text.c_str(), 0, outline_color);
   TTF_SetFontOutline(text_font, previous_outline);
+  if (text_fallback_font != nullptr) {
+    TTF_SetFontOutline(text_fallback_font, previous_outline);
+  }
   SDL_Surface* front = TTF_RenderText_Blended(text_font, text.c_str(), 0, fill_color);
   if (back != nullptr && front != nullptr) {
     SDL_Rect at {outline_px, outline_px, front->w, front->h};

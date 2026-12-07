@@ -18,8 +18,10 @@
 #include "view/network_menu_view.hpp"
 #include "view/credits_view.hpp"
 #include "view/controls_view.hpp"
+#include "view/side_select_view.hpp"
 #include "sdl_system.hpp"
 #include "key_bindings.hpp"
+#include "settings.hpp"
 
 #include <pikaball/controller/player_controller.hpp>
 #include <pikaball/match.hpp>
@@ -32,7 +34,7 @@ class Game {
 public:
   /**
    * @param net_config Settings to host or join a network game. Empty for a local game.
-   * @param fullscreen Start in fullscreen (F11 switches it during the game)
+   * @param fullscreen Start in fullscreen, even if the settings say window (F11 switches it during the game)
    */
   explicit Game(const std::optional<net::NetConfig>& net_config = std::nullopt, bool fullscreen = false);
   ~Game();
@@ -87,6 +89,11 @@ private:
   std::unique_ptr<view::NetworkMenuView> network_menu_view_ {nullptr};
   std::unique_ptr<view::CreditsView> credits_view_ {nullptr};
   std::unique_ptr<view::ControlsView> controls_view_ {nullptr};
+  std::unique_ptr<view::SideSelectView> side_select_view_ {nullptr};
+  // Single player: the side chosen, and whether the match is a single player one (then the keys and gamepads of
+  // both sides move the human player, see apply_tick_input)
+  FieldSide side_select_ {FieldSide::Left};
+  bool single_player_ {false};
   // Controls menu (over the options menu): open, its selected row, the player whose keys it shows, and whether it
   // waits for a new key (captured_key_ gets the next key pressed, see compile_events)
   bool controls_menu_open_ {false};
@@ -119,6 +126,8 @@ private:
   SpeedOptionSelection speed_opt_select_ {SpeedOptionSelection::Medium};
   PointsOptionSelection points_opt_select_ {PointsOptionSelection::Fifteen};
   OnOffSelection music_opt_select_ {OnOffSelection::On};
+  // Settings kept between runs (settings.ini)
+  Settings settings_ {load_settings()};
   // The menus music is playing (see update_menu_music)
   bool menu_music_on_ {false};
   // Points to win, from the points option
@@ -346,6 +355,11 @@ private:
    * @param tick This frame's input (Esc is its pause toggle)
    */
   void credits_state(const TickInput& tick);
+  /**
+   * Single player: choose the side of the field (left/right), then Enter starts the match. Esc goes back.
+   * @param tick This frame's input (Esc is its pause toggle)
+   */
+  void side_select_state(const TickInput& tick);
   /** Go to the network menu, over the main menu */
   void enter_network_menu();
   /** Turn the text input on or off (an on-screen keyboard may come with it) */
@@ -404,6 +418,12 @@ private:
   void change_game_speed(SpeedOptionSelection speed);
   void change_win_score(PointsOptionSelection win_points);
   void change_music(OnOffSelection music);
+  /** Switch between a window and fullscreen, and keep it for the next run */
+  void set_fullscreen(bool fullscreen);
+  /** Show the texts in another language (and keep it for the next run): the views are made again */
+  void change_language(txt::Language language);
+  /** Make the views that show texts (at the start, and when the language changes) */
+  void create_text_views();
 
   /** @return The frames per second of a speed option */
   static unsigned int fps_for(SpeedOptionSelection speed);
