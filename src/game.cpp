@@ -15,30 +15,13 @@ namespace pika {
 
 namespace keys {
 /**
- * Default keyboard codes used for each action. Defined here to be easily
- * changed.
- * TODO: Future feature: Allow remapping of keys
+ * Fixed keyboard keys. The players' keys are configurable: see key_bindings.hpp (controls.ini).
  */
 
-constexpr int p1_hit = SDL_SCANCODE_Z;
-constexpr int p1_hit_alt = SDL_SCANCODE_SPACE;
-constexpr int p2_hit = SDL_SCANCODE_RETURN;
-constexpr int p2_hit_alt = SDL_SCANCODE_KP_ENTER;
-
-constexpr int p1_left = SDL_SCANCODE_D;
-constexpr int p1_right = SDL_SCANCODE_G;
-constexpr int p1_up = SDL_SCANCODE_R;
-constexpr int p1_down = SDL_SCANCODE_F;
-
-constexpr int p2_left = SDL_SCANCODE_LEFT;
-constexpr int p2_right = SDL_SCANCODE_RIGHT;
-constexpr int p2_up = SDL_SCANCODE_UP;
-constexpr int p2_down = SDL_SCANCODE_DOWN;
-
-constexpr int menu_toggle = SDL_SCANCODE_ESCAPE;
-constexpr int fps_toggle = SDL_SCANCODE_F3;
+constexpr SDL_Scancode menu_toggle = SDL_SCANCODE_ESCAPE;
+constexpr SDL_Scancode fps_toggle = SDL_SCANCODE_F3;
 // Deletes the last character of a typed text (it repeats while held)
-constexpr int erase = SDL_SCANCODE_BACKSPACE;
+constexpr SDL_Scancode erase = SDL_SCANCODE_BACKSPACE;
 
 } // namespace pika::keys
 
@@ -277,46 +260,35 @@ TickInput Game::compile_events() {
           menu_input_.erase = menu_input_.erase || event.key.scancode == keys::erase;
           continue;
         }
-        switch (event.key.scancode) {
-          case keys::menu_toggle:
-            // When ESC is pressed, the game is paused / unpaused
-            tick.pause_toggle = true;
-            break;
-          case keys::fps_toggle:
-            enable_stats_ = !enable_stats_;
-            break;
-          case keys::p1_hit:
-          case keys::p1_hit_alt:
-            tick.left.power_hit = true;
-            menu_input_.enter_left = true;
-            break;
-          case keys::p2_hit:
-          case keys::p2_hit_alt:
-            tick.right.power_hit = true;
-            menu_input_.enter_right = true;
-            break;
-          case keys::p1_up:
-          case keys::p2_up:
-            menu_input_.up = true;
-            break;
-          case keys::p1_down:
-          case keys::p2_down:
-            menu_input_.down = true;
-            break;
-          case keys::p1_left:
-          case keys::p2_left:
-            menu_input_.left = true;
-            break;
-          case keys::p1_right:
-          case keys::p2_right:
-            menu_input_.right = true;
-            break;
-          case keys::erase:
-            menu_input_.erase = true;
-            break;
-          default:
-            break;
+        const SDL_Scancode key = event.key.scancode;
+        if (key == keys::menu_toggle) {
+          // When ESC is pressed, the game is paused / unpaused
+          tick.pause_toggle = true;
+          continue;
         }
+        if (key == keys::fps_toggle) {
+          enable_stats_ = !enable_stats_;
+          continue;
+        }
+        if (key == keys::erase) {
+          menu_input_.erase = true;
+          continue;
+        }
+        // The players' keys (configurable): a key may have more than one action if the player bound it so
+        const PlayerKeys& p1 = key_bindings_.left;
+        const PlayerKeys& p2 = key_bindings_.right;
+        if (is_key(p1.hit, key) || is_key(p1.hit_alt, key)) {
+          tick.left.power_hit = true;
+          menu_input_.enter_left = true;
+        }
+        if (is_key(p2.hit, key) || is_key(p2.hit_alt, key)) {
+          tick.right.power_hit = true;
+          menu_input_.enter_right = true;
+        }
+        menu_input_.up = menu_input_.up || is_key(p1.up, key) || is_key(p2.up, key);
+        menu_input_.down = menu_input_.down || is_key(p1.down, key) || is_key(p2.down, key);
+        menu_input_.left = menu_input_.left || is_key(p1.left, key) || is_key(p2.left, key);
+        menu_input_.right = menu_input_.right || is_key(p1.right, key) || is_key(p2.right, key);
       }
     }
     // Clear the event queue for the next update
@@ -332,14 +304,16 @@ TickInput Game::compile_events() {
 
   // Convert keys / gamepad from bool to a DirX/DirY object and set the player input directions.
   // Either device moves a player, so the keyboard and gamepad directions are merged.
+  const PlayerKeys& p1 = key_bindings_.left;
+  const PlayerKeys& p2 = key_bindings_.right;
   tick.left.direction_x = get_input_direction_x(
-    key_state[keys::p1_left] || pad_left.left, key_state[keys::p1_right] || pad_left.right);
+    is_held(key_state, p1.left) || pad_left.left, is_held(key_state, p1.right) || pad_left.right);
   tick.left.direction_y = get_input_direction_y(
-    key_state[keys::p1_up] || pad_left.up, key_state[keys::p1_down] || pad_left.down);
+    is_held(key_state, p1.up) || pad_left.up, is_held(key_state, p1.down) || pad_left.down);
   tick.right.direction_x = get_input_direction_x(
-    key_state[keys::p2_left] || pad_right.left, key_state[keys::p2_right] || pad_right.right);
+    is_held(key_state, p2.left) || pad_right.left, is_held(key_state, p2.right) || pad_right.right);
   tick.right.direction_y = get_input_direction_y(
-    key_state[keys::p2_up] || pad_right.up, key_state[keys::p2_down] || pad_right.down);
+    is_held(key_state, p2.up) || pad_right.up, is_held(key_state, p2.down) || pad_right.down);
 
   menu_input_.enter = menu_input_.enter_left || menu_input_.enter_right;
   return tick;
