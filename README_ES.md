@@ -33,8 +33,9 @@ JUSTGAMES.ES / FELISUCO a partir de [Pikachu Volley - Revamped Edition](https://
   **PIK-ACHOO Volley**.
 * **Config**, **Créditos** y **Salir** en el menú principal. Config abre el menú de opciones (velocidad, puntos,
   música, pantalla completa o ventana, idioma y controles), igual que **Esc**.
-* **Español, inglés, japonés y coreano**: **Idioma** en el menú de opciones (ES / EN / JP / KR). La primera vez el
-  juego usa el idioma del sistema (español si no es ninguno de los cuatro) y luego recuerda lo elegido (en `settings.ini`).
+* **Español, inglés, japonés, coreano y chino** (simplificado): **Idioma** en el menú de opciones
+  (ES / EN / JP / KR / CN). La primera vez el juego usa el idioma del sistema (español si no es ninguno de los cinco)
+  y luego recuerda lo elegido (en `settings.ini`).
 * **Intro nueva**: el juego arranca con el logo de [JustGames](https://www.justgames.es) (y su web) y el de CTM,
   nuestro clan de LAN parties (Chimuelos Taxidermistas en Motonieve), antes de la pantalla de inicio original.
 * **Limones en el menú principal**: el fondo es un damero del pikachu sentado y un limón en pixel art.
@@ -160,5 +161,5 @@ Si quieres compilar el juego desde fuente, sigue las instrucciones que aparecen 
 * **Versión "Revamped" en C++**: Butakus (2025)
 * **PIK-ACHOO Volley**: (C) 2026 JUSTGAMES.ES / FELISUCO
 * **Fuente**: Raster Forge, de GGBotNet (CC0)
-* **Fuente japonesa y coreana**: Noto Sans CJK JP (SIL Open Font License 1.1), recortada a los caracteres del juego
-  con `tools/make_cjk_font.py`. Ver `assets/font_cjk_LICENSE.txt`.
+* **Fuentes japonesa, coreana y china**: Noto Sans CJK JP y SC (SIL Open Font License 1.1), recortadas a los caracteres
+  del juego con `tools/make_cjk_font.py`. Ver `assets/font_cjk_LICENSE.txt`.

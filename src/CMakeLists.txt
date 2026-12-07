@@ -89,6 +89,7 @@ if (PIKA_EMBED_ASSETS)
         ${PROJECT_SOURCE_DIR}/assets/sounds/ball_ground.wav
         ${PROJECT_SOURCE_DIR}/assets/font.ttf
         ${PROJECT_SOURCE_DIR}/assets/font_cjk.otf
+        ${PROJECT_SOURCE_DIR}/assets/font_cjk_sc.otf
     )
 endif()
 

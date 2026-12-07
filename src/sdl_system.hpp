@@ -53,6 +53,12 @@ public:
    */
   [[nodiscard]] SDL_Texture* get_sprite_sheet() const { return sprite_sheet_.get(); }
   [[nodiscard]] SDL_Texture* get_justgames_logo() const { return justgames_logo_.get(); }
+  /**
+   * Choose which fallback font draws the characters that the Japanese and the Chinese texts share (the same
+   * characters have different shapes in each language)
+   * @param chinese True to use the Chinese font first (for the Chinese texts), false for the Japanese one
+   */
+  void set_chinese_font_first(bool chinese);
   [[nodiscard]] SDL_Texture* get_ctm_logo() const { return ctm_logo_.get(); }
 
   /**
@@ -87,6 +93,7 @@ private:
   TTF_Font_ptr text_font_ {nullptr, TTF_CloseFont};
   // Fallback of text_font_ for the Japanese and Korean characters. Closed after it.
   TTF_Font_ptr text_font_cjk_ {nullptr, TTF_CloseFont};
+  TTF_Font_ptr text_font_cjk_sc_ {nullptr, TTF_CloseFont};
 
   // Objects
   SDL_Texture_ptr sprite_sheet_ {nullptr, SDL_DestroyTexture};

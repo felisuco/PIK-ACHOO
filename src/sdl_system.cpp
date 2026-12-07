@@ -5,6 +5,7 @@
 #include "sdl_error.hpp"
 #include "view/text_texture.hpp"
 
+#include <array>
 #include <memory>
 #include <vector>
 #include <string>
@@ -96,14 +97,17 @@ void SDLSystem::init() {
   {
     throw sdl_error(std::string("Failed to load TTF font '") + text_font_filename + "'");
   }
-  // The Japanese and Korean characters come from a second font. Without it, those texts show empty boxes.
+  // The Japanese, Korean and Chinese characters come from two more fonts. Without them, those texts show empty boxes.
   text_font_cjk_.reset(TTF_OpenFontIO(load_resource(text_font_cjk_filename), true, text_font_cjk_size));
-  if (!text_font_cjk_ || !TTF_AddFallbackFont(text_font_.get(), text_font_cjk_.get())) {
+  if (!text_font_cjk_) {
     SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "No Japanese/Korean font '%s': %s", text_font_cjk_filename,
                 SDL_GetError());
-  } else {
-    view::text_fallback_font = text_font_cjk_.get();
   }
+  text_font_cjk_sc_.reset(TTF_OpenFontIO(load_resource(text_font_cjk_sc_filename), true, text_font_cjk_size));
+  if (!text_font_cjk_sc_) {
+    SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "No Chinese font '%s': %s", text_font_cjk_sc_filename, SDL_GetError());
+  }
+  set_chinese_font_first(false);
 
   // Load sprites and build the static background
   load_sprite_sheet();
@@ -261,6 +265,24 @@ std::vector<view::Background> SDLSystem::get_backgrounds() const {
   return backgrounds;
 }
 
+void SDLSystem::set_chinese_font_first(const bool chinese) {
+  if (!text_font_) {
+    return;
+  }
+  TTF_ClearFallbackFonts(text_font_.get());
+  view::text_fallback_fonts = {};
+  std::array<TTF_Font*, 2> order {text_font_cjk_.get(), text_font_cjk_sc_.get()};
+  if (chinese) {
+    std::swap(order[0], order[1]);
+  }
+  std::size_t added = 0;
+  for (TTF_Font* fallback : order) {
+    if (fallback != nullptr && TTF_AddFallbackFont(text_font_.get(), fallback)) {
+      view::text_fallback_fonts[added++] = fallback;
+    }
+  }
+}
+
 void SDLSystem::load_sprite_sheet() {
   // Load PNG from embedded data or from files. Throw if error.
   // SDL_Surface* sprites_surface = SDL_LoadPNG_IO(load_resource(sprite_sheet_filename), true);
@@ -311,8 +333,9 @@ void SDLSystem::shutdown() noexcept {
   justgames_logo_.reset();
   sprite_sheet_.reset();
   text_font_.reset();
-  view::text_fallback_font = nullptr;
+  view::text_fallback_fonts = {};
   text_font_cjk_.reset();
+  text_font_cjk_sc_.reset();
   sound_.reset();
   renderer_.reset();
   window_.reset();
