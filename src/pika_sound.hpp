@@ -5,7 +5,10 @@
 #include "SDL3_mixer/SDL_mixer.h"
 
 #include <algorithm>
+#include <array>
+#include <cstddef>
 #include <memory>
+#include <random>
 #include <string>
 
 #include "resources.hpp"
@@ -110,7 +113,17 @@ public:
     return std::clamp((static_cast<float>(x) - half) / half, -1.0f, 1.0f);
   }
 
-  void start_music() const {
+  /**
+   * Start the music of a match: one of the songs, at random, but not the one that played last.
+   * Uses its own random numbers: the game's ones must stay the same on both machines of a network game.
+   */
+  void start_music() {
+    std::size_t song = std::uniform_int_distribution<std::size_t>(0, music_game_.size() - 1)(music_random_);
+    if (music_game_.size() > 1 && song == last_song_) {
+      song = (song + 1) % music_game_.size();
+    }
+    last_song_ = song;
+    MIX_SetTrackAudio(music_track_, music_game_[song].get());
     const SDL_PropertiesID play_properties = SDL_CreateProperties();
     SDL_SetNumberProperty(play_properties, MIX_PROP_PLAY_LOOPS_NUMBER, -1);
     MIX_PlayTrack(music_track_, play_properties);
@@ -162,7 +175,13 @@ private:
   MIX_Audio_ptr sound_pipikachu_ {nullptr, MIX_DestroyAudio};
   MIX_Audio_ptr sound_ball_hit_ {nullptr, MIX_DestroyAudio};
   MIX_Audio_ptr sound_ball_ground_ {nullptr, MIX_DestroyAudio};
-  MIX_Audio_ptr music_background_ {nullptr, MIX_DestroyAudio};
+  // The songs of the matches (see start_music)
+  std::array<MIX_Audio_ptr, 3> music_game_ {
+    MIX_Audio_ptr{nullptr, MIX_DestroyAudio}, MIX_Audio_ptr{nullptr, MIX_DestroyAudio},
+    MIX_Audio_ptr{nullptr, MIX_DestroyAudio}};
+  std::mt19937 music_random_ {std::random_device{}()};
+  // The song that played last (none yet: out of range)
+  std::size_t last_song_ {music_game_.size()};
   MIX_Audio_ptr music_menu_ {nullptr, MIX_DestroyAudio};
 
   // Gain of the far channel when a sound is at an edge of the field (the near channel stays at 1).
@@ -196,8 +215,10 @@ private:
     sound_pipikachu_ = load_audio(sound_pipikachu_filename);
     sound_ball_hit_ = load_audio(sound_ball_hit_filename);
     sound_ball_ground_ = load_audio(sound_ball_ground_filename);
-    music_background_ = load_audio(music_background_filename);
-    // A long song: decoded as it plays, not all at once in memory (it would take ~75 MB)
+    // Long songs: decoded as they play, not all at once in memory (each would take ~75 MB)
+    music_game_[0] = load_audio(music_game_1_filename, false);
+    music_game_[1] = load_audio(music_game_2_filename, false);
+    music_game_[2] = load_audio(music_game_3_filename, false);
     music_menu_ = load_audio(music_menu_filename, false);
 
     // Initialize tracks
@@ -209,7 +230,7 @@ private:
     menu_music_track_ = create_track();
 
     // Setup music track and volume
-    MIX_SetTrackAudio(music_track_, music_background_.get());
+    // The match music track gets its song on each start (start_music)
     MIX_SetTrackGain(music_track_, 0.8);
     MIX_SetTrackAudio(menu_music_track_, music_menu_.get());
     MIX_SetTrackGain(menu_music_track_, 0.8);
@@ -250,7 +271,9 @@ private:
     menu_music_track_ = nullptr;
 
     music_menu_.reset();
-    music_background_.reset();
+    for (MIX_Audio_ptr& song : music_game_) {
+      song.reset();
+    }
     sound_ball_ground_.reset();
     sound_ball_hit_.reset();
     sound_pipikachu_.reset();

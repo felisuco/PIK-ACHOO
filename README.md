@@ -26,7 +26,8 @@ JUSTGAMES.ES / FELISUCO on top of [Pikachu Volley - Revamped Edition](https://gi
 - **Configurable keys** in `controls.ini` (see [Controls](#controls)).
 - **Sharp Full HD**: the window starts as big as the screen allows, and **F11** (or `--fullscreen`) switches to
   fullscreen, keeping the original proportions.
-- **New main menu music**.
+- **New music**: a new song in the main menu, and three new songs for the matches ("Volleyball Arcade", two
+  versions, and "Volleyball Rally"), one of them chosen at random at the start of each match.
 - **Menus drawn with a font** instead of pictures, sharp at any resolution, with the new **PIK-ACHOO Volley** title.
 - **Credits** and **Exit** (Salir) in the main menu.
 
@@ -62,7 +63,7 @@ You can launch the game by clicking on the icon, or by running this in the termi
 - AI opponent for single-player mode
 - Network play against another computer (**En red** in the main menu): one player creates the game, the other joins
   it with the address shown on the host's screen. See [docs/NETWORKING.md](docs/NETWORKING.md).
-- Original sound effects and music, in stereo, and new music for the main menu
+- Original sound effects, in stereo, and new music: one song for the main menu and three for the matches
 - Menus drawn with a pixel font (Raster Forge by GGBotNet, CC0, with
   Spanish accents added by `tools/add_font_accents.py`), sharp at any resolution
 - Credits screen (**Créditos** in the main menu): Enter or Esc goes back. **Salir** closes the game
