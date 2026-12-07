@@ -52,6 +52,7 @@ public:
       text_color_tournament, text_color_tournament_outline, row_outline_px);
     tournament_bottom_ = load_outlined_text_texture(renderer_, text_font, txt::str_tournament_bottom,
       text_color_tournament, text_color_tournament_outline, row_outline_px);
+    version_ = load_outlined_text_texture(renderer_, text_font, version, text_color_white, {0, 0, 0, 255}, row_outline_px);
   }
 
   /**
@@ -89,6 +90,7 @@ public:
     render_fight_msg(frame_counter);
     render_title_msgs(frame_counter);
     render_player_selection_msg(frame_counter);
+    render_version();
 
     if (state_ == MenuState::FadeOut) {
       fade_out(1.0f / fade_out_frames);
@@ -123,6 +125,18 @@ private:
   SDL_Texture_ptr title_bottom_ {nullptr, SDL_DestroyTexture};
   SDL_Texture_ptr tournament_top_ {nullptr, SDL_DestroyTexture};
   SDL_Texture_ptr tournament_bottom_ {nullptr, SDL_DestroyTexture};
+  SDL_Texture_ptr version_ {nullptr, SDL_DestroyTexture};
+
+  /** The game's version, small, in the bottom left corner */
+  void render_version() const {
+    if (!version_) {
+      return;
+    }
+    constexpr float h {9};
+    const float w = static_cast<float>(version_->w) * h / static_cast<float>(version_->h);
+    const SDL_FRect dst {.x = 4, .y = screen_height - h - 3, .w = w, .h = h};
+    SDL_RenderTexture(renderer_, version_.get(), nullptr, &dst);
+  }
   // Lemon tile of the background (not owned; null: only pikachus)
   SDL_Texture* lemon_tile_ {nullptr};
   // The game mode rows (text), one per MenuPlayerSelection

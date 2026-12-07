@@ -27,6 +27,16 @@
   </developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="3.1.0" date="2026-12-07">
+      <description>
+        <p>Player skins, whole-image backgrounds (your own too), and the karaoke and LAN party backgrounds with effects</p>
+      </description>
+    </release>
+    <release version="3.0.0" date="2026-12-07">
+      <description>
+        <p>PIK-ACHOO Volley: font menus, four languages, Config and Controls menus, side menu, new music and intro</p>
+      </description>
+    </release>
     <release version="1.0.0" date="2025-10-24">
       <description>
         <p>Initial release</p>
