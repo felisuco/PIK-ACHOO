@@ -4,6 +4,7 @@
 #include "SDL3/SDL_audio.h"
 #include "SDL3_mixer/SDL_mixer.h"
 
+#include <algorithm>
 #include <memory>
 #include <string>
 
@@ -55,35 +56,19 @@ public:
   /** Play the "Pika!" sound (when a player power-hits)
    * @param side The side of the player that triggered the sound.
    *             Used to select the appropriate sound channel.
+   * @param pan Stereo position of the player: -1 (left edge), 0 (net) to 1 (right edge). See pan_for().
    */
-  void pika(const FieldSide& side) const {
-    switch(side) {
-    case FieldSide::Left:
-      MIX_SetTrackAudio(pika_left_track_, sound_pika_.get());
-      MIX_PlayTrack(pika_left_track_, {});
-      break;
-    case FieldSide::Right:
-      MIX_SetTrackAudio(pika_right_track_, sound_pika_.get());
-      MIX_PlayTrack(pika_right_track_, {});
-      break;
-    }
+  void pika(const FieldSide& side, const float pan) const {
+    play_panned(player_track(side), sound_pika_.get(), pan);
   }
 
   /** Play the "Chu" sound (when a player jumps or dives)
    * @param side The side of the player that triggered the sound.
    *             Used to select the appropriate sound channel.
+   * @param pan Stereo position of the player: -1 (left edge), 0 (net) to 1 (right edge). See pan_for().
    */
-  void chu(const FieldSide& side) const {
-    switch(side) {
-    case FieldSide::Left:
-      MIX_SetTrackAudio(pika_left_track_, sound_chu_.get());
-      MIX_PlayTrack(pika_left_track_, {});
-      break;
-    case FieldSide::Right:
-      MIX_SetTrackAudio(pika_right_track_, sound_chu_.get());
-      MIX_PlayTrack(pika_right_track_, {});
-      break;
-    }
+  void chu(const FieldSide& side, const float pan) const {
+    play_panned(player_track(side), sound_chu_.get(), pan);
   }
 
   /** Play the "Pikachu" sound (when a game starts) */
@@ -100,16 +85,29 @@ public:
     MIX_PlayTrack(general_track_, {});
   }
 
-  /** Play the "Ball hit" sound (when a player power-hits the ball) */
-  void ball_hit() const {
-    MIX_SetTrackAudio(ball_track_, sound_ball_hit_.get());
-    MIX_PlayTrack(ball_track_, {});
+  /** Play the "Ball hit" sound (when a player power-hits the ball)
+   * @param pan Stereo position of the ball: -1 (left edge), 0 (net) to 1 (right edge). See pan_for().
+   */
+  void ball_hit(const float pan) const {
+    play_panned(ball_track_, sound_ball_hit_.get(), pan);
   }
 
-  /** Play the sound when the ball touches the ground */
-  void ball_ground() const {
-    MIX_SetTrackAudio(ball_track_, sound_ball_ground_.get());
-    MIX_PlayTrack(ball_track_, {});
+  /** Play the sound when the ball touches the ground
+   * @param pan Stereo position of the ball: -1 (left edge), 0 (net) to 1 (right edge). See pan_for().
+   */
+  void ball_ground(const float pan) const {
+    play_panned(ball_track_, sound_ball_ground_.get(), pan);
+  }
+
+  /**
+   * Stereo position of something at a horizontal position of the field
+   * @param x Horizontal position, in screen pixels (0 is the left edge, the net is in the middle)
+   * @param width Width of the field, in screen pixels
+   * @return -1 at the left edge, 0 at the net, 1 at the right edge (clamped)
+   */
+  [[nodiscard]] static constexpr float pan_for(const int x, const int width) {
+    const float half = static_cast<float>(width) / 2.0f;
+    return std::clamp((static_cast<float>(x) - half) / half, -1.0f, 1.0f);
   }
 
   void start_music() const {
@@ -152,6 +150,10 @@ private:
   MIX_Audio_ptr sound_ball_ground_ {nullptr, MIX_DestroyAudio};
   MIX_Audio_ptr music_background_ {nullptr, MIX_DestroyAudio};
 
+  // Gain of the far channel when a sound is at an edge of the field (the near channel stays at 1).
+  // Not a hard pan: the far ear still hears it, which sounds natural on headphones.
+  static constexpr float min_side_gain_ {0.4f};
+
   // Audio tracks. Non-owning: they are owned (and destroyed) by the mixer.
   MIX_Track* general_track_ {nullptr};
   MIX_Track* pika_left_track_ {nullptr};
@@ -191,7 +193,29 @@ private:
     MIX_SetTrackAudio(music_track_, music_background_.get());
     MIX_SetTrackGain(music_track_, 0.8);
 
-    // TODO: Manage track left/right panning
+    // The player and ball tracks are panned on each play (play_panned). The rest stay centered.
+  }
+
+  /** @return The track of a player's sounds */
+  [[nodiscard]] MIX_Track* player_track(const FieldSide side) const {
+    return side == FieldSide::Left ? pika_left_track_ : pika_right_track_;
+  }
+
+  /**
+   * Play a sound on a track, panned to a stereo position
+   * @param track The track that plays it
+   * @param audio The sound
+   * @param pan -1 (left) to 1 (right). The far channel fades linearly down to min_side_gain_.
+   */
+  void play_panned(MIX_Track* track, MIX_Audio* audio, const float pan) const {
+    const float fade = 1.0f - min_side_gain_;
+    const MIX_StereoGains gains {
+      .left = 1.0f - fade * std::max(pan, 0.0f),
+      .right = 1.0f - fade * std::max(-pan, 0.0f),
+    };
+    MIX_SetTrackStereo(track, &gains);
+    MIX_SetTrackAudio(track, audio);
+    MIX_PlayTrack(track, {});
   }
 
   /** Release all resources in reverse creation order, then quit SDL_mixer. */

@@ -1017,13 +1017,13 @@ void Game::enter_volley_game() {
   }
 }
 
-void Game::play_player_sound(const PlayerSound sound, const FieldSide side) const {
+void Game::play_player_sound(const PlayerSound sound, const FieldSide side, const float pan) const {
   switch (sound) {
   case PlayerSound::Pika:
-    sdl_sys_.get_sound()->pika(side);
+    sdl_sys_.get_sound()->pika(side, pan);
     break;
   case PlayerSound::Chu:
-    sdl_sys_.get_sound()->chu(side);
+    sdl_sys_.get_sound()->chu(side, pan);
     break;
   case PlayerSound::Pipikachu:
     sdl_sys_.get_sound()->pipikachu();
@@ -1033,15 +1033,17 @@ void Game::play_player_sound(const PlayerSound sound, const FieldSide side) cons
   }
 }
 
-void Game::play_sounds(const MatchEvents& events) const {
-  play_player_sound(events.sound_left, FieldSide::Left);
-  play_player_sound(events.sound_right, FieldSide::Right);
+void Game::play_sounds(const MatchEvents& events, const Physics& physics) const {
+  // Each sound comes from where it happens on the field (stereo panning)
+  const auto pan = [](const int x) { return PikaSound::pan_for(x, screen_width); };
+  play_player_sound(events.sound_left, FieldSide::Left, pan(physics.player(FieldSide::Left).x()));
+  play_player_sound(events.sound_right, FieldSide::Right, pan(physics.player(FieldSide::Right).x()));
   switch (events.ball_sound) {
   case BallSound::Hit:
-    sdl_sys_.get_sound()->ball_hit();
+    sdl_sys_.get_sound()->ball_hit(pan(physics.ball().x()));
     break;
   case BallSound::Ground:
-    sdl_sys_.get_sound()->ball_ground();
+    sdl_sys_.get_sound()->ball_ground(pan(physics.ball().x()));
     break;
   default:
     break;
@@ -1218,7 +1220,7 @@ void Game::volley_state(const TickInput& tick) {
   }
   const Match& match = current_match();
   volley_view_->render(match.frame());
-  play_sounds(events);
+  play_sounds(events, match.frame().physics);
 
   if (events.game_over) {
     sdl_sys_.get_sound()->stop_music();
