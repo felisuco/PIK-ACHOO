@@ -347,9 +347,16 @@ private:
   /** Switch to the VolleyGame state, once the match is created (local or network) */
   void enter_volley_game();
 
-  /** Play the player and ball sounds of a tick */
-  void play_sounds(const MatchEvents& events) const;
-  void play_player_sound(PlayerSound sound, FieldSide side) const;
+  /**
+   * Play the player and ball sounds of a tick, each panned to where it happens
+   * @param events What happened in the tick
+   * @param physics The players and ball after the tick (their positions set the stereo panning)
+   */
+  void play_sounds(const MatchEvents& events, const Physics& physics) const;
+  /**
+   * @param pan Stereo position of the player (see PikaSound::pan_for). Unused by the centered Pipikachu sound.
+   */
+  void play_player_sound(PlayerSound sound, FieldSide side, float pan) const;
   /** Control the game's logic for the Intro state */
   void intro_state();
   /** Control the game's logic for the main Menu state */
