@@ -17,6 +17,8 @@ namespace pika {
 // Game assets: Filenames are also used as resource keys
 static constexpr char sprite_sheet_filename [] = "assets/images/sprite_sheet.png";
 static constexpr char music_background_filename [] = "assets/sounds/bgm.mp3";
+// Music of the intro and main menus: "Arcade Rally" (made with Suno)
+static constexpr char music_menu_filename [] = "assets/sounds/menu_music.mp3";
 static constexpr char sound_pi_filename [] = "assets/sounds/pi.wav";
 static constexpr char sound_pika_filename [] = "assets/sounds/pika.wav";
 static constexpr char sound_chu_filename [] = "assets/sounds/chu.wav";
@@ -31,10 +33,11 @@ static constexpr unsigned int text_font_size = 45;
 #ifdef PIKA_EMBED_ASSETS
 namespace embed {
 
-static const std::array<pika::b::EmbedInternal::EmbeddedFile, 10> resource_list {
+static const std::array<pika::b::EmbedInternal::EmbeddedFile, 11> resource_list {
   {
     { pika::b::embed<"assets/images/sprite_sheet.png">() },
     { pika::b::embed<"assets/sounds/bgm.mp3">() },
+    { pika::b::embed<"assets/sounds/menu_music.mp3">() },
     { pika::b::embed<"assets/sounds/pi.wav">() },
     { pika::b::embed<"assets/sounds/pika.wav">() },
     { pika::b::embed<"assets/sounds/chu.wav">() },

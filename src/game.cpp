@@ -174,6 +174,8 @@ void Game::step() {
 
   // Always enter the menu state. If the game is not paused, it will return immediately.
   menu_options_state();
+  // The intro and main menus have their own music
+  update_menu_music();
   // The menus have seen this frame's keys
   menu_input_ = {};
 
@@ -1115,6 +1117,23 @@ void Game::menu_state() {
       start_volley_game(std::random_device{}());
     }
     break;
+  }
+}
+
+void Game::update_menu_music() {
+  // From the start of the game to the start of a match: the intro, the main menu and the network menus.
+  // A match has the game's music (enter_volley_game); the screens after a network match have none, as before.
+  const bool in_menus = state_ == GameState::Intro || state_ == GameState::Menu ||
+                        state_ == GameState::NetworkMenu || state_ == GameState::NetworkWaiting;
+  const bool wanted = in_menus && music_opt_select_ == OnOffSelection::On;
+  if (wanted == menu_music_on_) {
+    return;
+  }
+  menu_music_on_ = wanted;
+  if (wanted) {
+    sdl_sys_.get_sound()->start_menu_music();
+  } else {
+    sdl_sys_.get_sound()->stop_menu_music();
   }
 }
 
