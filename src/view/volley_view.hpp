@@ -11,6 +11,7 @@
 #include "cloud.hpp"
 #include "wave.hpp"
 #include "ball_view.hpp"
+#include "background_effects.hpp"
 #include "player_view.hpp"
 #include "pikaball/match.hpp"
 
@@ -33,26 +34,28 @@ public:
     text_font_(text_font),
     ball_view_(renderer, sprite_sheet),
     player_view_left_(renderer, sprite_sheet),
-    player_view_right_(renderer, sprite_sheet)
+    player_view_right_(renderer, sprite_sheet),
+    effects_(renderer, text_font)
   {
     load_texts();}
 
+
+  /**
+   * Set the background of the matches, and start its effects
+   * @param background A whole image for the field and its effect (not owned). Without an image, the classic
+   *                   background is built from the sprite sheet.
+   * @param effects_sheet The sprites of the effects (see BackgroundEffects), or null
+   */
+  void set_background(const Background& background, SDL_Texture* effects_sheet) {
+    background_ = background;
+    effects_.start(background, effects_sheet);
+  }
 
   /**
    * Set the look of the players (see PlayerView::set_skin)
    * @param left The left player's skin texture, or null for the classic one
    * @param right The right player's
    */
-  /**
-   * Set the background of the matches
-   * @param background A whole image for the field (not owned), or null for the classic one from the sprite sheet
-   * @param classic True if it's the classic background: the clouds and waves move over it
-   */
-  void set_background(SDL_Texture* background, const bool classic) {
-    background_ = background;
-    background_classic_ = classic;
-  }
-
   void set_skins(SDL_Texture* left, SDL_Texture* right) {
     player_view_left_.set_skin(left);
     player_view_right_.set_skin(right);
@@ -250,17 +253,17 @@ private:
   SDL_Texture_ptr background_texture_ {nullptr, SDL_DestroyTexture};
   Wave wave_;
   CloudSet clouds_;
-  SDL_Texture* background_ {nullptr};
-  bool background_classic_ {true};
   BallView ball_view_;
   PlayerView player_view_left_;
   PlayerView player_view_right_;
+  Background background_ {.image = nullptr, .effect = BackgroundEffect::Clouds, .lights = {}};
+  BackgroundEffects effects_;
 
   /** Render the whole background */
   void render_background() {
-    if (background_ != nullptr) {
+    if (background_.image != nullptr) {
       // A whole image, over the field
-      SDL_RenderTexture(renderer_, background_, nullptr, nullptr);
+      SDL_RenderTexture(renderer_, background_.image, nullptr, nullptr);
     } else {
       // Without one, the classic background built from the sprite sheet
       if (!background_texture_) {
@@ -268,10 +271,12 @@ private:
       }
       SDL_RenderTexture(renderer_, background_texture_.get(), nullptr, nullptr);
     }
-    // Waves and clouds move over the classic background
-    if (background_ == nullptr || background_classic_) {
+    // Waves and clouds move over the classic background; the others have their own effects
+    if (background_.image == nullptr || background_.effect == BackgroundEffect::Clouds) {
       render_waves();
       render_clouds();
+    } else {
+      effects_.render();
     }
     // The net is part of the game, not of the background: it's always drawn
     render_net();

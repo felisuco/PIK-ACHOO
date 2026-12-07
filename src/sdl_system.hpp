@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <vector>
 #include <memory>
+#include "view/background_effects.hpp"
 #include "SDL3/SDL.h"
 #include "SDL3_ttf/SDL_ttf.h"
 #include "pika_sound.hpp"
@@ -54,14 +55,13 @@ public:
   [[nodiscard]] SDL_Texture* get_justgames_logo() const { return justgames_logo_.get(); }
   [[nodiscard]] SDL_Texture* get_ctm_logo() const { return ctm_logo_.get(); }
 
-  /** A background of the matches: a whole image, drawn over the field (432x304, or bigger with that shape) */
-  struct Background {
-    SDL_Texture* texture;
-    // The original one: its clouds and waves move over it
-    bool classic;
-  };
-  /** @return The backgrounds of the matches: the classic one first, then the player's (it may be empty) */
-  [[nodiscard]] std::vector<Background> get_backgrounds() const;
+  /**
+   * @return The backgrounds of the matches (whole images for the field, 432x304 or bigger with that shape): the
+   *         game's (classic, karaoke, LAN party), then the player's. It may be empty.
+   */
+  [[nodiscard]] std::vector<view::Background> get_backgrounds() const;
+  /** @return The sprites of the background effects (null if they couldn't be loaded) */
+  [[nodiscard]] SDL_Texture* get_effects_sheet() const { return effects_sheet_.get(); }
   /**
    * @param skin An index of pika::skins
    * @return The player sprites in that skin's colors (the part of the sprite sheet from sprite::skin_region), or
@@ -94,9 +94,11 @@ private:
   SDL_Texture_ptr justgames_logo_ {nullptr, SDL_DestroyTexture};
   SDL_Texture_ptr ctm_logo_ {nullptr, SDL_DestroyTexture};
   std::vector<SDL_Texture_ptr> skin_textures_;
-  // The classic background, and the player's (from the backgrounds folder)
-  SDL_Texture_ptr classic_background_ {nullptr, SDL_DestroyTexture};
+  // The game's backgrounds and their light layers, with their effects; the player's (from the backgrounds folder)
+  std::vector<SDL_Texture_ptr> background_textures_;
+  std::vector<view::Background> game_backgrounds_;
   std::vector<SDL_Texture_ptr> player_backgrounds_;
+  SDL_Texture_ptr effects_sheet_ {nullptr, SDL_DestroyTexture};
 
   /**
    * Load the backgrounds: the classic one, and every PNG image in the "backgrounds" folder of the preferences

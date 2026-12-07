@@ -1127,14 +1127,13 @@ void Game::apply_network_settings(const MatchSettings& settings) {
 
 void Game::choose_background() {
   // One at random for each match, like the music. Only the look: local, not the game's random numbers.
-  const std::vector<SDLSystem::Background> backgrounds = sdl_sys_.get_backgrounds();
+  const std::vector<view::Background> backgrounds = sdl_sys_.get_backgrounds();
   if (backgrounds.empty()) {
-    volley_view_->set_background(nullptr, true);
+    volley_view_->set_background({.image = nullptr, .effect = view::BackgroundEffect::Clouds, .lights = {}}, nullptr);
     return;
   }
   std::uniform_int_distribution<std::size_t> pick(0, backgrounds.size() - 1);
-  const SDLSystem::Background& background = backgrounds[pick(skin_random_)];
-  volley_view_->set_background(background.texture, background.classic);
+  volley_view_->set_background(backgrounds[pick(skin_random_)], sdl_sys_.get_effects_sheet());
 }
 
 void Game::start_volley_game(const std::uint32_t seed) {

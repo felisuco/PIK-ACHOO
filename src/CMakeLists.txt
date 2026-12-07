@@ -67,6 +67,12 @@ if (PIKA_EMBED_ASSETS)
         ${PROJECT_SOURCE_DIR}/assets/images/justgames_logo.png
         ${PROJECT_SOURCE_DIR}/assets/images/ctm_logo.png
         ${PROJECT_SOURCE_DIR}/assets/images/backgrounds/classic.png
+        ${PROJECT_SOURCE_DIR}/assets/images/backgrounds/karaoke.png
+        ${PROJECT_SOURCE_DIR}/assets/images/backgrounds/karaoke_neon.png
+        ${PROJECT_SOURCE_DIR}/assets/images/backgrounds/lan_party.png
+        ${PROJECT_SOURCE_DIR}/assets/images/backgrounds/lan_party_leds.png
+        ${PROJECT_SOURCE_DIR}/assets/images/backgrounds/lan_party_screens.png
+        ${PROJECT_SOURCE_DIR}/assets/images/backgrounds/effects.png
         ${PROJECT_SOURCE_DIR}/assets/images/lemon_tile.png
         ${PROJECT_SOURCE_DIR}/assets/sounds/game_music_1.mp3
         ${PROJECT_SOURCE_DIR}/assets/sounds/game_music_2.mp3

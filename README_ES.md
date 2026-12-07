@@ -50,6 +50,11 @@ JUSTGAMES.ES / FELISUCO a partir de [Pikachu Volley - Revamped Edition](https://
   `%APPDATA%\butakus\pikaball\backgrounds\`). Cada partida elige uno al azar. Tamaño: 432x304 para pixel art nítido,
   o más grande con esa forma (como 1728x1216) para una imagen suave. La red se dibuja siempre encima, y las nubes y las
   olas solo se mueven sobre el clásico.
+* **Fondos con efectos**: además del clásico (con sus nubes y olas), el juego tiene dos fondos de la Murcia LAN Party,
+  cada uno con sus efectos: el **karaoke** (focos de colores que barren el escenario, notas musicales que suben, el
+  cartel de neón que brilla y parpadea, flashes de móviles en el público) y el pabellón de la **LAN party** (luces RGB
+  que cambian de color, pantallas que parpadean, bocadillos de chat: "GG", "LOL", "PIK-ACHOO!"). Se hacen desde las
+  imágenes de `assets/images/backgrounds/source/` con `tools/make_effect_backgrounds.py` (oscurecidas y con suelo).
 
 La Revamped Edition en la que se basa incluye:
 * **Soporte multiplataforma** usando SDL3. Compilado y probado en Windows y Linux.
@@ -58,19 +63,19 @@ La Revamped Edition en la que se basa incluye:
 
 ## Descarga
 
-PIK-ACHOO Volley aún no tiene descargas: compílalo siguiendo [docs/BUILDING.md](docs/BUILDING.md).
-La Revamped Edition en la que se basa se puede descargar para Windows y Linux desde su página de [Releases](https://github.com/butakus/pikaball-revamped/releases):
+Descarga PIK-ACHOO Volley para Windows y Linux desde la [última release](https://github.com/felisuco/PIK-ACHOO/releases/latest):
 
-### Windows:
+| Sistema | Archivo |
+|---|---|
+| Windows | `PIK-ACHOO-Volley-<versión>-windows.exe`: un solo archivo, sin instalar. ¡Descárgalo y ejecútalo! |
+| Windows | `PIK-ACHOO-Volley-<versión>-windows.zip`: el juego con sus archivos en carpetas |
+| Linux (cualquier distribución) | `PIK-ACHOO-Volley-<versión>-linux-x86_64.flatpak` |
+| Linux (distribuciones recientes) | `PIK-ACHOO-Volley-<versión>-linux-x86_64`: un solo archivo (necesita glibc 2.43 o posterior) |
 
-¡Descarga el archivo `pikaball_revamped.exe` y ejecútalo!
-
-### Linux:
-
-Hay un archivo Flatpak disponible para Linux. Después de descargarlo, puedes instalarlo con este comando:
+Instala el Flatpak con este comando:
 
 ```bash
-flatpak --user install pikaball.flatpak
+flatpak --user install PIK-ACHOO-Volley-<versión>-linux-x86_64.flatpak
 ```
 
 El flatpak creará una entrada `.desktop`.
@@ -81,6 +86,9 @@ flatpak run io.github.butakus.pikaball
 ```
 
 *Nota: Debes tener flatpak instalado con el repositorio Flathub configurado [[Guía](https://flathub.org/en/setup)].*
+
+También puedes compilarlo siguiendo [docs/BUILDING.md](docs/BUILDING.md). La Revamped Edition en la que se basa tiene sus
+propias [releases](https://github.com/butakus/pikaball-revamped/releases).
 
 ## Características
 
