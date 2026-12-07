@@ -294,7 +294,7 @@ public:
 
     // Create option items
     auto speed_options = std::make_unique<OptionItemList>(
-      renderer_, text_font_, txt::str_opt_speed, background_dst.y + 75
+      renderer_, text_font_, txt::str_opt_speed, background_dst.y + 62
     );
     speed_options->add_option(txt::str_slow);
     speed_options->add_option(txt::str_medium);
@@ -302,7 +302,7 @@ public:
     speed_option_ = std::move(speed_options);
 
     auto points_options = std::make_unique<OptionItemList>(
-      renderer_, text_font_, txt::str_opt_points, background_dst.y + 140
+      renderer_, text_font_, txt::str_opt_points, background_dst.y + 117
     );
     points_options->add_option(txt::str_5_pts);
     points_options->add_option(txt::str_10_pts);
@@ -310,14 +310,17 @@ public:
     points_option_ = std::move(points_options);
 
     auto music_options = std::make_unique<OptionItemList>(
-      renderer_, text_font_, txt::str_opt_music, background_dst.y + 205
+      renderer_, text_font_, txt::str_opt_music, background_dst.y + 172
     );
     music_options->add_option(txt::str_on);
     music_options->add_option(txt::str_off);
     music_option_ = std::move(music_options);
 
+    controls_option_ = std::make_unique<OptionItemAction>(
+      renderer_, text_font_, txt::str_opt_controls, background_dst.y + 228
+    );
     leave_option_ = std::make_unique<OptionItemAction>(
-      renderer_, text_font_, txt::str_opt_leave, background_dst.y + 262
+      renderer_, text_font_, txt::str_opt_leave, background_dst.y + 258
     );
 
     start();
@@ -388,6 +391,7 @@ public:
     speed_option_->render();
     points_option_->render();
     music_option_->render();
+    controls_option_->render();
     if (leave_shown_) {
       leave_option_->render();
     }
@@ -414,6 +418,7 @@ private:
   std::unique_ptr<OptionItem> speed_option_;
   std::unique_ptr<OptionItem> points_option_;
   std::unique_ptr<OptionItem> music_option_;
+  std::unique_ptr<OptionItem> controls_option_;
   std::unique_ptr<OptionItem> leave_option_;
   OptionMenuSelection selection_ = OptionMenuSelection::Speed;
   bool leave_shown_ = false;
@@ -424,6 +429,7 @@ private:
       case OptionMenuSelection::Speed:  return *speed_option_;
       case OptionMenuSelection::Points: return *points_option_;
       case OptionMenuSelection::Music:  return *music_option_;
+      case OptionMenuSelection::Controls: return *controls_option_;
       case OptionMenuSelection::Leave:  return *leave_option_;
     }
     // Only reachable with an invalid enum value: degrade instead of undefined behaviour

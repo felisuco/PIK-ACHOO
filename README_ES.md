@@ -23,7 +23,8 @@ JUSTGAMES.ES / FELISUCO a partir de [Pikachu Volley - Revamped Edition](https://
 
 * **Soporte de mando**, con conexión en caliente: el primer mando juega a la izquierda y el segundo a la derecha.
 * **Sonido estéreo**: cada sonido sale del lado de la pista donde ocurre.
-* **Teclas configurables** en `controls.ini` (ver [Controles](#controles)).
+* **Teclas configurables**, dentro del juego (**Config → Controles**, con opción de restablecer las de serie) o en
+  `controls.ini` (ver [Controles](#controles)).
 * **Full HD nítido**: la ventana arranca tan grande como permite la pantalla, y **F11** (o `--fullscreen`) pasa a
   pantalla completa, manteniendo las proporciones originales.
 * **Música nueva**: una canción nueva en el menú principal y tres canciones nuevas para las partidas ("Volleyball
@@ -97,6 +98,9 @@ flatpak run io.github.butakus.pikaball
 * Hit: **Enter** o **Enter del teclado numérico**
 
 **Cambiar las teclas:**
+* Dentro del juego: **Config** (o **Esc**) → **Controles**. Elige el jugador (izquierdo o derecho) con izquierda/derecha,
+  pulsa Enter sobre una acción y luego la tecla que quieras para ella. Si otra acción tenía esa tecla, se intercambian.
+  **Restablecer** devuelve las teclas de serie de los dos jugadores. Los cambios se guardan al momento.
 
 * Las teclas de los dos jugadores se pueden cambiar en `controls.ini`, que el juego crea la primera vez que se ejecuta:
   * Linux: `~/.local/share/butakus/pikaball/controls.ini` (Flatpak: `~/.var/app/io.github.butakus.pikaball/data/butakus/pikaball/controls.ini`)

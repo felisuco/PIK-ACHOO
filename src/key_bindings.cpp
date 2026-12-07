@@ -42,6 +42,19 @@ constexpr std::array<Action, 12> actions {{
   {"p2_hit_alt", &PlayerKeys::hit_alt, false},
 }};
 
+// assign_key swaps: giving G (left player's right) to the left player's left gives D (its old key) to the right
+static_assert([] {
+  KeyBindings bindings {};
+  assign_key(bindings, true, &PlayerKeys::left, SDL_SCANCODE_G);
+  return bindings.left.left == SDL_SCANCODE_G && bindings.left.right == SDL_SCANCODE_D;
+}());
+// ...also between players: the right player's Up taken by the left player's hit
+static_assert([] {
+  KeyBindings bindings {};
+  assign_key(bindings, true, &PlayerKeys::hit, SDL_SCANCODE_UP);
+  return bindings.left.hit == SDL_SCANCODE_UP && bindings.right.up == SDL_SCANCODE_Z;
+}());
+
 SDL_Scancode& key_of(KeyBindings& bindings, const Action& action) {
   return (action.left_player ? bindings.left : bindings.right).*action.key;
 }
@@ -114,20 +127,6 @@ KeyBindings apply_config(const ConfigFile& config, const std::string& path) {
   return bindings;
 }
 
-/** @return The name of a key to show in the game: the SDL name, in Spanish for the usual hit keys */
-std::string key_display_name(const SDL_Scancode key) {
-  switch (key) {
-    case SDL_SCANCODE_SPACE: return "Espacio";
-    case SDL_SCANCODE_RETURN: return "Enter";
-    case SDL_SCANCODE_KP_ENTER: return "Enter num.";
-    case SDL_SCANCODE_LSHIFT: return "Mayús izq.";
-    case SDL_SCANCODE_RSHIFT: return "Mayús der.";
-    case SDL_SCANCODE_LCTRL: return "Ctrl izq.";
-    case SDL_SCANCODE_RCTRL: return "Ctrl der.";
-    default: return SDL_GetScancodeName(key);
-  }
-}
-
 /** @return "Label: key / key" for a player's hit keys, or empty if both are unbound */
 std::string side_hint(const char* label, const PlayerKeys& keys) {
   std::string names;
@@ -141,6 +140,41 @@ std::string side_hint(const char* label, const PlayerKeys& keys) {
 }
 
 } // namespace
+
+std::string key_display_name(const SDL_Scancode key) {
+  switch (key) {
+    case SDL_SCANCODE_UNKNOWN: return "Ninguna";
+    case SDL_SCANCODE_SPACE: return "Espacio";
+    case SDL_SCANCODE_RETURN: return "Enter";
+    case SDL_SCANCODE_KP_ENTER: return "Enter num.";
+    case SDL_SCANCODE_LEFT: return "Flecha izq.";
+    case SDL_SCANCODE_RIGHT: return "Flecha der.";
+    case SDL_SCANCODE_UP: return "Flecha arriba";
+    case SDL_SCANCODE_DOWN: return "Flecha abajo";
+    case SDL_SCANCODE_LSHIFT: return "Mayús izq.";
+    case SDL_SCANCODE_RSHIFT: return "Mayús der.";
+    case SDL_SCANCODE_LCTRL: return "Ctrl izq.";
+    case SDL_SCANCODE_RCTRL: return "Ctrl der.";
+    case SDL_SCANCODE_LALT: return "Alt";
+    case SDL_SCANCODE_RALT: return "Alt Gr";
+    case SDL_SCANCODE_TAB: return "Tabulador";
+    default: return SDL_GetScancodeName(key);
+  }
+}
+
+bool save_key_bindings(const KeyBindings& bindings) {
+  const std::string path = controls_path();
+  if (path.empty()) {
+    return false;
+  }
+  const std::string text = controls_file_text(bindings);
+  if (!SDL_SaveFile(path.c_str(), text.data(), text.size())) {
+    SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Could not write the controls file %s: %s", path.c_str(), SDL_GetError());
+    return false;
+  }
+  SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "Saved the controls to %s", path.c_str());
+  return true;
+}
 
 std::string side_hint_text(const KeyBindings& bindings) {
   const std::string left = side_hint("Izquierda", bindings.left);

@@ -18,6 +18,8 @@ struct MenuInput {
   // Text typed while the text input is on (an address in the network menu), and Backspace
   std::string text;
   bool erase = false;
+  // Esc (or the gamepad's Start) in a screen that goes back with it (the controls menu)
+  bool back = false;
 };
 
 enum class DirX {

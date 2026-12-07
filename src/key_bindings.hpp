@@ -3,6 +3,7 @@
 
 #include "SDL3/SDL_scancode.h"
 
+#include <array>
 #include <string>
 
 namespace pika {
@@ -41,6 +42,32 @@ struct KeyBindings {
   };
 };
 
+/** A player's actions, in the order of the controls menu (left, right, up, down, hit, hit 2) */
+constexpr std::array<SDL_Scancode PlayerKeys::*, 6> player_actions {
+  &PlayerKeys::left, &PlayerKeys::right, &PlayerKeys::up, &PlayerKeys::down, &PlayerKeys::hit, &PlayerKeys::hit_alt};
+
+/**
+ * Give a key to an action. If another action (of either player) had that key, it gets the action's old key instead:
+ * the two swap, so no key ends up doing two things.
+ * @param bindings The keys to change
+ * @param left_player True for the left player's action, false for the right one's
+ * @param action The action (in player_actions)
+ * @param key The new key
+ */
+constexpr void assign_key(KeyBindings& bindings, const bool left_player,
+                          SDL_Scancode PlayerKeys::* const action, const SDL_Scancode key) {
+  SDL_Scancode& target = (left_player ? bindings.left : bindings.right).*action;
+  const SDL_Scancode old_key = target;
+  for (PlayerKeys* player : {&bindings.left, &bindings.right}) {
+    for (SDL_Scancode PlayerKeys::* const other : player_actions) {
+      if (&(player->*other) != &target && player->*other == key) {
+        player->*other = old_key;
+      }
+    }
+  }
+  target = key;
+}
+
 /** @return True if the key is bound (not "none") and is the given key */
 [[nodiscard]] constexpr bool is_key(const SDL_Scancode bound, const SDL_Scancode key) {
   return bound != SDL_SCANCODE_UNKNOWN && bound == key;
@@ -60,6 +87,15 @@ struct KeyBindings {
  * @return The bindings to use
  */
 KeyBindings load_key_bindings();
+
+/**
+ * Write the bindings to controls.ini (as load_key_bindings reads them)
+ * @return False if the file can't be written (the reason is logged)
+ */
+bool save_key_bindings(const KeyBindings& bindings);
+
+/** @return The name of a key to show in the game: the SDL name, in Spanish for some keys ("Ninguna" if unbound) */
+std::string key_display_name(SDL_Scancode key);
 
 /**
  * @return The line under "1 Jugador" in the main menu, which tells the side each player's hit key chooses, with the

@@ -54,9 +54,16 @@ public:
       text_color_tournament, text_color_tournament_outline, row_outline_px);
     tournament_bottom_ = load_outlined_text_texture(renderer_, text_font, txt::str_tournament_bottom,
       text_color_tournament, text_color_tournament_outline, row_outline_px);
-    if (!side_hint.empty()) {
-      side_hint_ = load_outlined_text_texture(
-        renderer_, text_font, side_hint, text_color_hint, text_color_hint_outline, row_outline_px);
+    text_font_ = text_font;
+    set_side_hint(side_hint);
+  }
+
+  /** Change the line shown under the rows while "1 Jugador" is selected (after the keys change) */
+  void set_side_hint(const std::string& side_hint) {
+    side_hint_.reset();
+    if (!side_hint.empty() && renderer_ != nullptr && text_font_ != nullptr) {
+      side_hint_ = render_outlined_text_texture(
+        renderer_, text_font_, side_hint, text_color_hint, text_color_hint_outline, row_outline_px);
     }
   }
 
@@ -129,6 +136,7 @@ private:
   SDL_Texture_ptr title_bottom_ {nullptr, SDL_DestroyTexture};
   SDL_Texture_ptr tournament_top_ {nullptr, SDL_DestroyTexture};
   SDL_Texture_ptr tournament_bottom_ {nullptr, SDL_DestroyTexture};
+  TTF_Font* text_font_ {nullptr};
   // Which key picks each side in single player (empty if no key is bound)
   SDL_Texture_ptr side_hint_ {nullptr, SDL_DestroyTexture};
   // The game mode rows (text), one per MenuPlayerSelection

@@ -23,7 +23,8 @@ JUSTGAMES.ES / FELISUCO on top of [Pikachu Volley - Revamped Edition](https://gi
 
 - **Gamepad support**, with hot-plugging: the first controller plays on the left, the second on the right.
 - **Stereo sound**: each sound comes from the side of the court where it happens.
-- **Configurable keys** in `controls.ini` (see [Controls](#controls)).
+- **Configurable keys**, in the game (**Config → Controles**, with a reset to the default keys) or in `controls.ini`
+  (see [Controls](#controls)).
 - **Sharp Full HD**: the window starts as big as the screen allows, and **F11** (or `--fullscreen`) switches to
   fullscreen, keeping the original proportions.
 - **New music**: a new song in the main menu, and three new songs for the matches ("Volleyball Arcade", two
@@ -87,6 +88,9 @@ You can launch the game by clicking on the icon, or by running this in the termi
 - Hit: **Enter** or **Numpad Enter**
 
 **Changing the keys:**
+- In the game: **Config** (or **Esc**) → **Controles**. Choose the player (left or right) with left/right, then press
+  Enter on an action and the key you want for it. If another action had that key, they swap keys. **Restablecer**
+  brings back the default keys of both players. Changes are saved at once.
 - The keys of both players can be changed in `controls.ini`, which the game creates the first time it runs:
   - Linux: `~/.local/share/butakus/pikaball/controls.ini` (Flatpak: `~/.var/app/io.github.butakus.pikaball/data/butakus/pikaball/controls.ini`)
   - Windows: `%APPDATA%\butakus\pikaball\controls.ini`

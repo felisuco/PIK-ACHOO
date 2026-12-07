@@ -76,6 +76,8 @@ Game::Game(const std::optional<net::NetConfig>& net_config, const bool fullscree
     sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet());
   menu_view_ = std::make_unique<view::MenuView>(
     sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(), sdl_sys_.get_font(), side_hint_text(key_bindings_));
+  controls_view_ = std::make_unique<view::ControlsView>(
+    sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(), sdl_sys_.get_font());
   credits_view_ = std::make_unique<view::CreditsView>(
     sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(), sdl_sys_.get_font());
   volley_view_ = std::make_unique<view::VolleyView>(
@@ -252,7 +254,12 @@ TickInput Game::compile_events() {
             }
             break;
           case pad::pause:
-            tick.pause_toggle = true;
+            // In the controls menu, Start goes back (to the options menu), like Esc
+            if (controls_menu_open_) {
+              menu_input_.back = true;
+            } else {
+              tick.pause_toggle = true;
+            }
             break;
           case SDL_GAMEPAD_BUTTON_DPAD_UP:
             menu_input_.up = true;
@@ -277,6 +284,15 @@ TickInput Game::compile_events() {
           continue;
         }
         const SDL_Scancode key = event.key.scancode;
+        // In the controls menu, Esc goes back (or cancels the new key), and a new key is taken as it is
+        if (controls_menu_open_ && key == keys::menu_toggle) {
+          menu_input_.back = true;
+          continue;
+        }
+        if (capturing_key_) {
+          captured_key_ = key;
+          continue;
+        }
         if (key == keys::menu_toggle) {
           // When ESC is pressed, the game is paused / unpaused
           tick.pause_toggle = true;
@@ -1189,8 +1205,17 @@ void Game::update_menu_music() {
 }
 
 void Game::menu_options_state() {
+  // The controls menu is part of the options menu: it closes with it
+  if (!paused()) {
+    controls_menu_open_ = false;
+    capturing_key_ = false;
+  }
   if (!paused() || state_ == GameState::Intro || state_ == GameState::NetworkWaiting ||
       state_ == GameState::NetworkNotice || state_ == GameState::NetworkMenu) {
+    return;
+  }
+  if (controls_menu_open_) {
+    controls_menu_state();
     return;
   }
   // In a network game, the host chooses the speed and points; the guest only sees them
@@ -1221,12 +1246,24 @@ void Game::menu_options_state() {
       }
       break;
     case OptionMenuSelection::Music:
+    case OptionMenuSelection::Controls:
     case OptionMenuSelection::Leave:
       break;
     }
   }
   if (value_delta != 0 && option_menu_select_ == OptionMenuSelection::Music) {
     change_music(step_option(music_opt_select_, value_delta));
+  }
+  // Enter on Controls opens the controls menu
+  if (option_menu_select_ == OptionMenuSelection::Controls && menu_input_.enter) {
+    controls_menu_open_ = true;
+    controls_row_ = view::ControlsView::player_row;
+    capturing_key_ = false;
+    sdl_sys_.get_sound()->pi();
+    // The Enter that opened it is used: the new menu starts without input
+    menu_input_ = {};
+    controls_menu_state();
+    return;
   }
   // Enter on the last row leaves the game
   const bool local_match = !network && state_ == GameState::VolleyGame;
@@ -1251,6 +1288,66 @@ void Game::menu_options_state() {
   options_view_->select_music(music_opt_select_);
 
   options_view_->render();
+}
+
+void Game::controls_menu_state() {
+  using view::ControlsView;
+  const auto row_count = static_cast<int>(ControlsView::row_count);
+  const auto save = [this] {
+    save_key_bindings(key_bindings_);
+    menu_view_->set_side_hint(side_hint_text(key_bindings_));
+  };
+
+  if (capturing_key_) {
+    // Esc cancels. Esc, F3, F11 and Backspace are fixed: they can't be chosen (the menu keeps waiting).
+    if (menu_input_.back) {
+      capturing_key_ = false;
+      captured_key_.reset();
+    } else if (captured_key_) {
+      const SDL_Scancode key = *captured_key_;
+      captured_key_.reset();
+      if (key != keys::fps_toggle && key != keys::fullscreen_toggle && key != keys::erase) {
+        const std::size_t action = controls_row_ - ControlsView::first_action_row;
+        assign_key(key_bindings_, controls_left_player_, player_actions[action], key);
+        save();
+        capturing_key_ = false;
+        sdl_sys_.get_sound()->pi();
+      }
+    }
+  } else if (menu_input_.back) {
+    controls_menu_open_ = false;
+    sdl_sys_.get_sound()->pi();
+    return;
+  } else {
+    // Up/down moves to another row (cycling around)
+    const int row_delta = static_cast<int>(menu_input_.down) - static_cast<int>(menu_input_.up);
+    controls_row_ = static_cast<std::size_t>(
+      ((static_cast<int>(controls_row_) + row_delta) % row_count + row_count) % row_count);
+
+    if (controls_row_ == ControlsView::player_row) {
+      // Left/right (or Enter) changes the player
+      if (menu_input_.left || menu_input_.right || menu_input_.enter) {
+        controls_left_player_ = menu_input_.left || (!menu_input_.right && !controls_left_player_);
+      }
+    } else if (controls_row_ == ControlsView::reset_row) {
+      if (menu_input_.enter) {
+        key_bindings_ = KeyBindings{};
+        save();
+        sdl_sys_.get_sound()->pikachu();
+      }
+    } else if (menu_input_.enter) {
+      capturing_key_ = true;
+      captured_key_.reset();
+    }
+  }
+
+  const PlayerKeys& keys = controls_left_player_ ? key_bindings_.left : key_bindings_.right;
+  std::array<std::string, ControlsView::action_count> key_names {};
+  for (std::size_t action = 0; action < key_names.size(); ++action) {
+    key_names[action] = key_display_name(keys.*player_actions[action]);
+  }
+  controls_view_->set_state(controls_row_, controls_left_player_, key_names, capturing_key_);
+  controls_view_->render();
 }
 
 void Game::volley_state(const TickInput& tick) {
