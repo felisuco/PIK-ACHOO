@@ -16,15 +16,15 @@ namespace pika::view {
 class IntroView final : public View {
 
 public:
-// The intro runs at the game's normal speed, 25 frames per second: each screen lasts 18 frames (0.7 seconds),
-// with a fade in and a fade out of 5 frames (0.2 seconds)
+// The intro runs at the game's normal speed, 25 frames per second: each logo lasts 55 frames (2.2 seconds) and the
+// original screen 83 (3.3 seconds), with fades in and out of 12 frames (0.5 seconds)
 // Frames of each fade (in and out) of the intro screens
-constexpr static unsigned int fade_frames = 5;
+constexpr static unsigned int fade_frames = 12;
 // Each logo screen (fade in, shown, fade out): JustGames, then CTM
-constexpr static unsigned int logo_frames = 18;
+constexpr static unsigned int logo_frames = 55;
 constexpr static unsigned int logo_count = 2;
 // Last screen: the original one (Sachisoft and MLP)
-constexpr static unsigned int original_frames = 18;
+constexpr static unsigned int original_frames = 83;
 // Total number of frames to render the intro: the logo, then the original screen
 constexpr static unsigned int max_frames = logo_count * logo_frames + original_frames;
 
@@ -101,7 +101,7 @@ public:
     if (frame <= fade_frames) {
       fade_in(1.0f / fade_frames);
     }
-    else if (frame > original_frames - fade_frames) {
+    else if (frame > original_frames - 2 * fade_frames) {
       fade_out(1.0f / fade_frames);
     }
   }
