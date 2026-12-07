@@ -108,6 +108,8 @@ private:
   SpeedOptionSelection speed_opt_select_ {SpeedOptionSelection::Medium};
   PointsOptionSelection points_opt_select_ {PointsOptionSelection::Fifteen};
   OnOffSelection music_opt_select_ {OnOffSelection::On};
+  // The menus music is playing (see update_menu_music)
+  bool menu_music_on_ {false};
   // Points to win, from the points option
   int win_score_ {15};
 
@@ -367,6 +369,11 @@ private:
   void menu_state();
   /** Control the game's logic for the Options Menu state */
   void menu_options_state();
+  /**
+   * Play the menus music in the intro and the main / network menus (if the music option is on), and stop it
+   * (fading out) when a match starts or the option is turned off
+   */
+  void update_menu_music();
   /**
    * Control the game's logic for the VolleyGame state:
    * run a tick of the match, draw it, and play its sounds

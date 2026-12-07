@@ -128,6 +128,20 @@ public:
     MIX_StopTrack(music_track_, MIX_TrackMSToFrames(music_track_, 200));
   }
 
+  /** Start the menus music, looping, with a short fade in */
+  void start_menu_music() const {
+    const SDL_PropertiesID play_properties = SDL_CreateProperties();
+    SDL_SetNumberProperty(play_properties, MIX_PROP_PLAY_LOOPS_NUMBER, -1);
+    SDL_SetNumberProperty(play_properties, MIX_PROP_PLAY_FADE_IN_MILLISECONDS_NUMBER, 400);
+    MIX_PlayTrack(menu_music_track_, play_properties);
+    SDL_DestroyProperties(play_properties);
+  }
+
+  /** Stop the menus music, with a short fade out */
+  void stop_menu_music() const {
+    MIX_StopTrack(menu_music_track_, MIX_TrackMSToFrames(menu_music_track_, 300));
+  }
+
 private:
   using MIX_Mixer_ptr = std::unique_ptr<MIX_Mixer, decltype(&MIX_DestroyMixer)>;
   using MIX_Audio_ptr = std::unique_ptr<MIX_Audio, decltype(&MIX_DestroyAudio)>;
@@ -149,6 +163,7 @@ private:
   MIX_Audio_ptr sound_ball_hit_ {nullptr, MIX_DestroyAudio};
   MIX_Audio_ptr sound_ball_ground_ {nullptr, MIX_DestroyAudio};
   MIX_Audio_ptr music_background_ {nullptr, MIX_DestroyAudio};
+  MIX_Audio_ptr music_menu_ {nullptr, MIX_DestroyAudio};
 
   // Gain of the far channel when a sound is at an edge of the field (the near channel stays at 1).
   // Not a hard pan: the far ear still hears it, which sounds natural on headphones.
@@ -160,6 +175,7 @@ private:
   MIX_Track* pika_right_track_ {nullptr};
   MIX_Track* ball_track_ {nullptr};
   MIX_Track* music_track_ {nullptr};
+  MIX_Track* menu_music_track_ {nullptr};
 
   /**
    * Create the mixer, load all sounds and create the tracks (constructor body).
@@ -181,6 +197,8 @@ private:
     sound_ball_hit_ = load_audio(sound_ball_hit_filename);
     sound_ball_ground_ = load_audio(sound_ball_ground_filename);
     music_background_ = load_audio(music_background_filename);
+    // A long song: decoded as it plays, not all at once in memory (it would take ~75 MB)
+    music_menu_ = load_audio(music_menu_filename, false);
 
     // Initialize tracks
     general_track_ = create_track();
@@ -188,10 +206,13 @@ private:
     pika_right_track_ = create_track();
     ball_track_ = create_track();
     music_track_ = create_track();
+    menu_music_track_ = create_track();
 
     // Setup music track and volume
     MIX_SetTrackAudio(music_track_, music_background_.get());
     MIX_SetTrackGain(music_track_, 0.8);
+    MIX_SetTrackAudio(menu_music_track_, music_menu_.get());
+    MIX_SetTrackGain(menu_music_track_, 0.8);
 
     // The player and ball tracks are panned on each play (play_panned). The rest stay centered.
   }
@@ -226,7 +247,9 @@ private:
     pika_right_track_ = nullptr;
     ball_track_ = nullptr;
     music_track_ = nullptr;
+    menu_music_track_ = nullptr;
 
+    music_menu_.reset();
     music_background_.reset();
     sound_ball_ground_.reset();
     sound_ball_hit_.reset();
@@ -239,9 +262,12 @@ private:
     MIX_Quit();
   }
 
-  [[nodiscard]] MIX_Audio_ptr load_audio(const char* filename) const {
+  /**
+   * @param predecode True: decode it all now (short sounds). False: decode it while it plays (long music).
+   */
+  [[nodiscard]] MIX_Audio_ptr load_audio(const char* filename, const bool predecode = true) const {
     MIX_Audio_ptr chunk {
-      MIX_LoadAudio_IO(mixer_.get(), load_resource(filename), true, true),
+      MIX_LoadAudio_IO(mixer_.get(), load_resource(filename), predecode, true),
       MIX_DestroyAudio
     };
     if (!chunk) {
