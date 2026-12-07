@@ -43,6 +43,16 @@ public:
    * @param left The left player's skin texture, or null for the classic one
    * @param right The right player's
    */
+  /**
+   * Set the background of the matches
+   * @param background A whole image for the field (not owned), or null for the classic one from the sprite sheet
+   * @param classic True if it's the classic background: the clouds and waves move over it
+   */
+  void set_background(SDL_Texture* background, const bool classic) {
+    background_ = background;
+    background_classic_ = classic;
+  }
+
   void set_skins(SDL_Texture* left, SDL_Texture* right) {
     player_view_left_.set_skin(left);
     player_view_right_.set_skin(right);
@@ -214,21 +224,6 @@ public:
       }
     }
 
-    // Render the net (pillar and top)
-    dst.x = 213;
-    dst.y = 176;
-    dst.w = 8;
-    dst.h = 8;
-    SDL_RectToFRect(&dst, &f_dst);
-    SDL_RenderTexture(
-      renderer_, sprite_sheet_, &sprite::objects_net_pillar_top, &f_dst);
-    for (int j = 0; j < 12; j++) {
-      dst.y = 184 + j * 8;
-      SDL_RectToFRect(&dst, &f_dst);
-      SDL_RenderTexture(
-        renderer_, sprite_sheet_, &sprite::objects_net_pillar, &f_dst);
-    }
-
     // Set the render target back to the main window
     SDL_SetRenderTarget(renderer_, nullptr);
   }
@@ -255,22 +250,44 @@ private:
   SDL_Texture_ptr background_texture_ {nullptr, SDL_DestroyTexture};
   Wave wave_;
   CloudSet clouds_;
+  SDL_Texture* background_ {nullptr};
+  bool background_classic_ {true};
   BallView ball_view_;
   PlayerView player_view_left_;
   PlayerView player_view_right_;
 
   /** Render the whole background */
   void render_background() {
-    // Load the background texture if not already initialized
-    if (!background_texture_) {
-      preload_background();
+    if (background_ != nullptr) {
+      // A whole image, over the field
+      SDL_RenderTexture(renderer_, background_, nullptr, nullptr);
+    } else {
+      // Without one, the classic background built from the sprite sheet
+      if (!background_texture_) {
+        preload_background();
+      }
+      SDL_RenderTexture(renderer_, background_texture_.get(), nullptr, nullptr);
     }
+    // Waves and clouds move over the classic background
+    if (background_ == nullptr || background_classic_) {
+      render_waves();
+      render_clouds();
+    }
+    // The net is part of the game, not of the background: it's always drawn
+    render_net();
+  }
 
-    // Render the static background
-    SDL_RenderTexture(renderer_, background_texture_.get(), nullptr, nullptr);
-    // Waves and clouds
-    render_waves();
-    render_clouds();
+  /** Render the net (pillar and top) */
+  void render_net() const {
+    if (sprite_sheet_ == nullptr) {
+      return;
+    }
+    SDL_FRect dst {.x = 213, .y = 176, .w = 8, .h = 8};
+    SDL_RenderTexture(renderer_, sprite_sheet_, &sprite::objects_net_pillar_top, &dst);
+    for (int j = 0; j < 12; j++) {
+      dst.y = static_cast<float>(184 + j * 8);
+      SDL_RenderTexture(renderer_, sprite_sheet_, &sprite::objects_net_pillar, &dst);
+    }
   }
 
   /** Update and render the waves */

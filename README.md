@@ -43,6 +43,12 @@ JUSTGAMES.ES / FELISUCO on top of [Pikachu Volley - Revamped Edition](https://gi
   Pink, Shadow or Fire. Only the colors change: the game plays exactly the same. With two players, both choose at once
   with their own keys (left/right, then hit when ready); the computer gets a random one. The game remembers each
   side's choice (in `settings.ini`). Network matches use the classic look.
+- **Backgrounds**: the background of the matches is a whole image (`assets/images/backgrounds/classic.png`, made by
+  `tools/make_classic_background.py`), and you can add your own: copy PNG images to the `backgrounds` folder next to
+  `controls.ini` (made by the game; on Linux `~/.local/share/butakus/pikaball/backgrounds/`, on Windows
+  `%APPDATA%\butakus\pikaball\backgrounds\`). Each match picks one at random. Size: 432x304 for sharp pixel art,
+  or bigger with that shape (such as 1728x1216) for a smooth picture. The net is always drawn on top, and the clouds
+  and waves move only over the classic one.
 
 The Revamped Edition it is based on features:
 - **Cross-platform support** using SDL3. Built and tested on Windows and Linux.

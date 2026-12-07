@@ -104,7 +104,7 @@ private:
   std::array<bool, 2> skin_ready_ {};
   std::array<bool, 2> skin_cpu_ {};
   unsigned int skin_frame_ {0};
-  // For the computer's skin (only the look: local, not the game's random numbers)
+  // For the computer's skin and the background (only the look: local, not the game's random numbers)
   std::mt19937 skin_random_ {std::random_device {}()};
   // Controls menu (over the options menu): open, its selected row, the player whose keys it shows, and whether it
   // waits for a new key (captured_key_ gets the next key pressed, see compile_events)
@@ -372,6 +372,8 @@ private:
    * @param tick This frame's input (Esc is its pause toggle)
    */
   void side_select_state(const TickInput& tick);
+  /** Pick the background of the next match, at random among the classic one and the player's */
+  void choose_background();
   /** Open the skins menu, after the game mode (and the side, in single player) */
   void open_skin_select();
   /**

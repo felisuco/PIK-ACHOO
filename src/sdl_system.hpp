@@ -53,6 +53,15 @@ public:
   [[nodiscard]] SDL_Texture* get_sprite_sheet() const { return sprite_sheet_.get(); }
   [[nodiscard]] SDL_Texture* get_justgames_logo() const { return justgames_logo_.get(); }
   [[nodiscard]] SDL_Texture* get_ctm_logo() const { return ctm_logo_.get(); }
+
+  /** A background of the matches: a whole image, drawn over the field (432x304, or bigger with that shape) */
+  struct Background {
+    SDL_Texture* texture;
+    // The original one: its clouds and waves move over it
+    bool classic;
+  };
+  /** @return The backgrounds of the matches: the classic one first, then the player's (it may be empty) */
+  [[nodiscard]] std::vector<Background> get_backgrounds() const;
   /**
    * @param skin An index of pika::skins
    * @return The player sprites in that skin's colors (the part of the sprite sheet from sprite::skin_region), or
@@ -85,6 +94,15 @@ private:
   SDL_Texture_ptr justgames_logo_ {nullptr, SDL_DestroyTexture};
   SDL_Texture_ptr ctm_logo_ {nullptr, SDL_DestroyTexture};
   std::vector<SDL_Texture_ptr> skin_textures_;
+  // The classic background, and the player's (from the backgrounds folder)
+  SDL_Texture_ptr classic_background_ {nullptr, SDL_DestroyTexture};
+  std::vector<SDL_Texture_ptr> player_backgrounds_;
+
+  /**
+   * Load the backgrounds: the classic one, and every PNG image in the "backgrounds" folder of the preferences
+   * directory (next to controls.ini). The folder is made if it isn't there, for the player to find it.
+   */
+  void load_backgrounds();
 
   /** Make the skin textures from the sprite sheet (a warning, and none of them, if it fails) */
   void make_skin_textures(SDL_Surface* sprites_surface);
