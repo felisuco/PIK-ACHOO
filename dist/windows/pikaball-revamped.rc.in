@@ -13,13 +13,13 @@ BEGIN
         BLOCK "0C0A04E4"
         BEGIN
             VALUE "CompanyName", "2009 \xCFnertinc co."
-            VALUE "FileDescription", "Pikachu Volley Revamped"
+            VALUE "FileDescription", "PIK-ACHOO Volley"
             VALUE "FileVersion", "@PROJECT_VERSION@"
-            VALUE "ProductName", "Pikachu Volley Edici\xF3n Especial MurciaLanParty - Revamped"
+            VALUE "ProductName", "PIK-ACHOO Volley"
             VALUE "ProductVersion", "@PROJECT_VERSION@"
             VALUE "OriginalFilename", "pikaball_revamped.exe"
             VALUE "LegalCopyright", "2009 MurciaLanParty / 2025 Butakus"
-            VALUE "Comments", "Pikachu Volley MurciaLanParty - Revamped"
+            VALUE "Comments", "PIK-ACHOO Volley, based on Pikachu Volley MurciaLanParty - Revamped"
         END
     END
     BLOCK "VarFileInfo"

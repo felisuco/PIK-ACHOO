@@ -1,13 +1,17 @@
 #ifndef PIKA_MENU_VIEW_HPP
 #define PIKA_MENU_VIEW_HPP
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <utility>
 
+#include "SDL3_ttf/SDL_ttf.h"
+#include "pikaball/common.hpp"
 #include "view.hpp"
 #include "game_state.hpp"
 #include "sprites.hpp"
+#include "text_texture.hpp"
 
 namespace pika::view {
 
@@ -24,9 +28,28 @@ public:
   MenuView &operator=(MenuView const&) = delete;
   MenuView &operator=(MenuView &&) = delete;
 
-  explicit MenuView(SDL_Renderer* renderer, SDL_Texture* sprite_sheet) :
+  explicit MenuView(SDL_Renderer* renderer, SDL_Texture* sprite_sheet, TTF_Font* text_font) :
     View(renderer, sprite_sheet)
-  {}
+  {
+    if (renderer_ == nullptr || text_font == nullptr) {
+      return;
+    }
+    // The game mode rows are text, in the style of the original messages (yellow, red outline)
+    const std::array labels {txt::str_menu_1p, txt::str_menu_2p, txt::str_menu_network, txt::str_menu_credits,
+                            txt::str_menu_exit};
+    for (std::size_t row = 0; row < labels.size(); ++row) {
+      row_textures_[row] = load_outlined_text_texture(
+        renderer_, text_font, labels[row], text_color_menu, text_color_menu_outline, row_outline_px);
+    }
+    title_top_ = load_outlined_text_texture(
+      renderer_, text_font, txt::str_title_top, text_color_menu, text_color_menu_outline, row_outline_px);
+    title_bottom_ = load_outlined_text_texture(
+      renderer_, text_font, txt::str_title_bottom, text_color_menu, text_color_menu_outline, row_outline_px);
+    tournament_top_ = load_outlined_text_texture(renderer_, text_font, txt::str_tournament_top,
+      text_color_tournament, text_color_tournament_outline, row_outline_px);
+    tournament_bottom_ = load_outlined_text_texture(renderer_, text_font, txt::str_tournament_bottom,
+      text_color_tournament, text_color_tournament_outline, row_outline_px);
+  }
 
   /**
    * Start the view
@@ -39,9 +62,8 @@ public:
     selection_ = MenuPlayerSelection::SinglePlayer;
     background_offset_ = 0;
     pika_background_alpha_ = 0.0;
-    copyright_alpha_ = 0.0;
     selection_size_ = 2;
-    if (!background_texture_ || !copyright_texture_) {
+    if (!background_texture_) {
       preload_background();
     }
   }
@@ -62,7 +84,6 @@ public:
     // Render the background and messages
     render_background(frame_counter);
     render_fight_msg(frame_counter);
-    render_copyright_msg(frame_counter);
     render_title_msgs(frame_counter);
     render_player_selection_msg(frame_counter);
 
@@ -94,12 +115,22 @@ private:
   MenuPlayerSelection selection_ {MenuPlayerSelection::SinglePlayer};
   // Background with the repeating sitting pikachus
   SDL_Texture_ptr background_texture_{nullptr, SDL_DestroyTexture};
-  // Copyright message. Needs its own texture to apply an independent alpha.
-  SDL_Texture_ptr copyright_texture_{nullptr, SDL_DestroyTexture};
+  // The title (two lines) and the line above it (two lines)
+  SDL_Texture_ptr title_top_ {nullptr, SDL_DestroyTexture};
+  SDL_Texture_ptr title_bottom_ {nullptr, SDL_DestroyTexture};
+  SDL_Texture_ptr tournament_top_ {nullptr, SDL_DestroyTexture};
+  SDL_Texture_ptr tournament_bottom_ {nullptr, SDL_DestroyTexture};
+  // The game mode rows (text), one per MenuPlayerSelection
+  constexpr static std::size_t row_count {std::to_underlying(MenuPlayerSelection::Exit) + 1};
+  // Outline of the rows' text, in rendered pixels: about one pixel of the font (text_font_size / 8)
+  constexpr static int row_outline_px {6};
+  std::array<SDL_Texture_ptr, row_count> row_textures_ {
+    SDL_Texture_ptr{nullptr, SDL_DestroyTexture}, SDL_Texture_ptr{nullptr, SDL_DestroyTexture},
+    SDL_Texture_ptr{nullptr, SDL_DestroyTexture}, SDL_Texture_ptr{nullptr, SDL_DestroyTexture},
+    SDL_Texture_ptr{nullptr, SDL_DestroyTexture}};
   // Offset for the sitting pikachu background sprites
   int background_offset_ {0};
   float pika_background_alpha_ {0.0};
-  float copyright_alpha_ {0.0};
   unsigned int selection_size_ {2};
 
   /**** Private methods ****/
@@ -157,73 +188,64 @@ private:
   }
 
   /**
-   * Render the copyright message at the bottom
-   * @param frame_counter The current frame counter (used for animations)
-   */
-  void render_copyright_msg(const unsigned int frame_counter) {
-    // Handle background alpha based on frame counter
-    if (frame_counter >= start_frames) {
-      copyright_alpha_ = 1.0;
-    }
-    else {
-      copyright_alpha_ = std::min(1.0f, copyright_alpha_ + 0.04f);
-    }
-    SDL_SetTextureAlphaModFloat(copyright_texture_.get(), copyright_alpha_);
-
-    static constexpr SDL_FRect dst_rect {
-      .x = screen_h_width - sprite::msg_copyright.w / 2,
-      .y = 264,
-      .w = sprite::msg_copyright.w,
-      .h = 2 * sprite::msg_copyright.h,
-    };
-    SDL_RenderTexture(
-      renderer_, copyright_texture_.get(), nullptr, &dst_rect);
-  }
-
-  /**
-   * Render the title sprites (Pikachu Volleyball / Tournament)
+   * Render the title (PIK-ACHOO Volley) and the line above it
    * @param frame_counter The current frame counter (used for animations)
    */
   void render_title_msgs(const unsigned int frame_counter) const {
     if (frame_counter < 30) {
       return;
     }
-    constexpr int sprite_width = static_cast<int>(sprite::msg_pikachu_volleyball.w);
-    constexpr int sprite_height = static_cast<int>(sprite::msg_pikachu_volleyball.h);
-
-    SDL_FRect f_title_dst;
-    SDL_Rect title_dst {
-      .x = 140,
-      .y = 80,
-      .w = sprite_width,
-      .h = sprite_height,
-    };
+    // The title takes the place of the original title picture (276x79), with its animation: it comes in from the
+    // right, then squeezes and stretches back
+    constexpr float title_w = 276;
+    constexpr float title_h = 79;
+    SDL_FRect title_dst {.x = 140, .y = 80, .w = title_w, .h = title_h};
     if (frame_counter <= 44) {
-      const int x_diff = 195 - 15 * (static_cast<int>(frame_counter) - 30);
-      title_dst.x = 140 + x_diff;
+      title_dst.x += static_cast<float>(195 - 15 * (static_cast<int>(frame_counter) - 30));
     }
     else if (frame_counter <= 55) {
-      title_dst.w = 200 - 15 * (static_cast<int>(frame_counter) - 44);
+      title_dst.w = static_cast<float>(200 - 15 * (static_cast<int>(frame_counter) - 44));
     }
     else if (frame_counter <= start_frames) {  // <= 71
-      title_dst.w = 40 + 15 * (static_cast<int>(frame_counter) - 55);
+      title_dst.w = static_cast<float>(40 + 15 * (static_cast<int>(frame_counter) - 55));
     }
-    SDL_RectToFRect(&title_dst, &f_title_dst);
-    SDL_RenderTexture(
-      renderer_, sprite_sheet_, &sprite::msg_pikachu_volleyball, &f_title_dst);
+    render_line_in(title_top_.get(), title_dst, title_w, title_h, 0, 44);
+    render_line_in(title_bottom_.get(), title_dst, title_w, title_h, 44, 35);
 
-    // Pikachu tournament message
-    static constexpr SDL_FRect tournament_dst {
-      .x = 170,
-      .y = 40,
-      .w = sprite::msg_pokemon_tournament.w,
-      .h = sprite::msg_pokemon_tournament.h,
-    };
+    // The line above the title, once the title is in place
     if (frame_counter > start_frames) {
-      SDL_RenderTexture(
-        renderer_, sprite_sheet_, &sprite::msg_pokemon_tournament, &tournament_dst);
+      constexpr SDL_FRect tournament_dst {.x = 170, .y = 40, .w = 200, .h = 32};
+      render_line_in(tournament_top_.get(), tournament_dst, tournament_dst.w, tournament_dst.h, 0, 16);
+      render_line_in(tournament_bottom_.get(), tournament_dst, tournament_dst.w, tournament_dst.h, 16, 16);
     }
   }
+
+  /**
+   * Draw a line of text, centered, in a block of lines that is drawn stretched into a rectangle
+   * @param texture The rendered line
+   * @param dst Where the block is drawn (it may be squeezed: the line is squeezed as well)
+   * @param block_w Width of the block, unscaled
+   * @param block_h Height of the block, unscaled
+   * @param y Top of the line in the block, unscaled
+   * @param h Height of the line, unscaled (narrowed if it would be wider than the block)
+   */
+  void render_line_in(SDL_Texture* texture, const SDL_FRect& dst, const float block_w, const float block_h,
+                      const float y, const float h) const {
+    if (texture == nullptr) {
+      return;
+    }
+    const float w = std::min(block_w, static_cast<float>(texture->w) * h / static_cast<float>(texture->h));
+    const float scale_x = dst.w / block_w;
+    const float scale_y = dst.h / block_h;
+    const SDL_FRect line_dst {
+      .x = dst.x + (block_w - w) / 2 * scale_x,
+      .y = dst.y + y * scale_y,
+      .w = w * scale_x,
+      .h = h * scale_y,
+    };
+    SDL_RenderTexture(renderer_, texture, nullptr, &line_dst);
+  }
+
 
   /**
    * Render the game mode messages (1P / 2P / network), the selected one bigger
@@ -233,37 +255,36 @@ private:
     if (frame_counter < start_frames) {
       return;
     }
-    // One per MenuPlayerSelection, in its order
-    static constexpr std::array sprites {&sprite::msg_player_1, &sprite::msg_player_2, &sprite::msg_network_game};
-    // The rows fit between the title and the copyright message (also with the selected one at its biggest)
-    constexpr int first_row_y = 176;
-    constexpr int row_space = 28;
-    constexpr int sprite_width = static_cast<int>(sprite::msg_player_1.w);
-    constexpr int sprite_height = static_cast<int>(sprite::msg_player_1.h);
+    // Rows are placed by their centre. They fit below the title, also with the selected one at its biggest.
+    constexpr float first_row_center_y = 178;
+    constexpr float row_space = 24;
+    // Scale of the rendered text: capitals 13 pixels high (the font's are 28 at text_font_size)
+    constexpr float text_scale = 13.0f / 28.0f;
 
     if (selection_size_ < 10) {
       selection_size_++;
     }
 
-    for (std::size_t row = 0; row < sprites.size(); ++row) {
-      SDL_Rect dst {
-        .x = screen_h_width - sprite_width / 2,
-        .y = first_row_y + static_cast<int>(row) * row_space,
-        .w = sprite_width,
-        .h = sprite_height,
-      };
-      // Adjust the size of the selected option
-      if (row == static_cast<std::size_t>(std::to_underlying(selection_))) {
-        const int h_width_increment = static_cast<int>(selection_size_) + 2;
-        const int h_height_increment = static_cast<int>(selection_size_);
-        dst.x -= h_width_increment;
-        dst.y -= h_height_increment;
-        dst.w += 2 * h_width_increment;
-        dst.h += 2 * h_height_increment;
+    for (std::size_t row = 0; row < row_count; ++row) {
+      SDL_Texture* texture = row_textures_[row].get();
+      if (texture == nullptr) {
+        continue;
       }
-      SDL_FRect f_dst;
-      SDL_RectToFRect(&dst, &f_dst);
-      SDL_RenderTexture(renderer_, sprite_sheet_, sprites[row], &f_dst);
+      float h = static_cast<float>(texture->h) * text_scale;
+      float w = static_cast<float>(texture->w) * text_scale;
+      // The selected row grows (up to 20 pixels higher), keeping its proportions
+      if (row == static_cast<std::size_t>(std::to_underlying(selection_))) {
+        const float grown_h = h + 2.0f * static_cast<float>(selection_size_);
+        w *= grown_h / h;
+        h = grown_h;
+      }
+      const SDL_FRect dst {
+        .x = screen_h_width - w / 2,
+        .y = first_row_center_y + static_cast<float>(row) * row_space - h / 2,
+        .w = w,
+        .h = h,
+      };
+      SDL_RenderTexture(renderer_, texture, nullptr, &dst);
     }
   }
 
@@ -317,27 +338,6 @@ private:
           renderer_, sprite_sheet_, &sprite::sitting_pikachu, &f_dst);
       }
     }
-
-    // Then, change the target to the copyright texture
-    copyright_texture_.reset(SDL_CreateTexture(
-      renderer_,
-      SDL_PIXELFORMAT_ARGB8888,
-      SDL_TEXTUREACCESS_TARGET,
-      sprite::msg_copyright.w,
-      2 * sprite::msg_copyright.h
-    ));
-    // Set the texture scaling mode to nearest interpolation
-    SDL_SetTextureScaleMode(copyright_texture_.get(), SDL_SCALEMODE_NEAREST);
-
-    // Copy the texture from the sheet
-    SDL_SetRenderTarget(renderer_, copyright_texture_.get());
-    f_dst.x = 0;
-    f_dst.y = 0;
-    f_dst.w = sprite::msg_copyright.w;
-    f_dst.h = sprite::msg_copyright.h;
-    SDL_RenderTexture(renderer_, sprite_sheet_, &sprite::msg_copyright, &f_dst);
-    f_dst.y = sprite::msg_copyright.h - 4;
-    SDL_RenderTexture(renderer_, sprite_sheet_, &sprite::msg_copyright_extra, &f_dst);
 
     // Set the render target back to the main window
     SDL_SetRenderTarget(renderer_, nullptr);

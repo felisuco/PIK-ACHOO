@@ -1,4 +1,4 @@
-# Pikachu Volley - Revamped Edition
+# PIK-ACHOO Volley
 [English](./README.md) | **Español (Spanish)**
 
 ---
@@ -6,6 +6,10 @@
 Una reimplementación moderna en C++ del clásico juego *Pikachu Volleyball* usando SDL3.
 
 Este es el sucesor espiritual del "Pikachu Volley - Murcia LAN Party special edition".
+
+**PIK-ACHOO Volley** es un fork de [Pikachu Volley - Revamped Edition](https://github.com/butakus/pikaball-revamped)
+hecho por JUSTGAMES.ES / FELISUCO. Añade soporte de mando, sonido estéreo, teclas configurables, gráficos Full HD
+nítidos, música nueva en el menú, menús dibujados con una fuente (en lugar de imágenes) y una pantalla de créditos.
 
 ## Acerca de
 
@@ -53,7 +57,10 @@ flatpak run io.github.butakus.pikaball
 * Modo de un solo jugador contra oponente IA.
 * Partidas en red contra otro ordenador (**En red** en el menú principal): un jugador crea la partida y el otro se une
   con la dirección que aparece en la pantalla del anfitrión. Ver [docs/NETWORKING.md](docs/NETWORKING.md).
-* Efectos de sonido y música originales.
+* Efectos de sonido y música originales, y música nueva en el menú principal.
+* Menús dibujados con una fuente pixelada (Raster Forge de GGBotNet, CC0,
+  con las tildes añadidas por `tools/add_font_accents.py`), nítidos a cualquier resolución.
+* Pantalla de créditos (**Créditos** en el menú principal): Enter o Esc para volver.
 * Sprites personalizados de la Murcia LAN Party 2009 (además de algunos nuevos).
 * Soporte multiplataforma (Windows, Linux).
 * Dos opciones de build disponibles: Ejecutable portable con recursos integrados y la versión por defecto con los recursos en un directorio aparte para poder modificarlos.
@@ -103,3 +110,5 @@ Si quieres compilar el juego desde fuente, sigue las instrucciones que aparecen 
 * **Versión JavaScript**: [gorisanson](https://github.com/gorisanson/pikachu-volleyball)
 * **Sprites MLP**: Equipo de Murcia LAN Party (2009)
 * **Versión "Revamped" en C++**: Butakus (2025)
+* **PIK-ACHOO Volley**: (C) 2026 JUSTGAMES.ES / FELISUCO
+* **Fuente**: Raster Forge, de GGBotNet (CC0)

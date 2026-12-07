@@ -1,4 +1,4 @@
-# Pikachu Volley - Revamped Edition
+# PIK-ACHOO Volley
 **English** | [Español (Spanish)](./README_ES.md)
 
 ---
@@ -6,6 +6,10 @@
 A modern C++ reimplementation of the classic Pikachu Volleyball game using SDL3.
 
 This is the spiritual successor of the "Pikachu Volley - Murcia LAN Party special edition".
+
+**PIK-ACHOO Volley** is a fork of [Pikachu Volley - Revamped Edition](https://github.com/butakus/pikaball-revamped)
+by JUSTGAMES.ES / FELISUCO. It adds gamepad support, stereo sound, configurable keys, sharp Full HD graphics,
+new menu music, menus drawn with a font (instead of pictures) and a credits screen.
 
 
 ## About
@@ -48,7 +52,10 @@ You can launch the game by clicking on the icon, or by running this in the termi
 - AI opponent for single-player mode
 - Network play against another computer (**En red** in the main menu): one player creates the game, the other joins
   it with the address shown on the host's screen. See [docs/NETWORKING.md](docs/NETWORKING.md).
-- Original sound effects and music
+- Original sound effects and music, and new music for the main menu
+- Menus drawn with a pixel font (Raster Forge by GGBotNet, CC0, with
+  Spanish accents added by `tools/add_font_accents.py`), sharp at any resolution
+- Credits screen (**Créditos** in the main menu): Enter or Esc goes back
 - Murcia LAN Party 2009 custom sprites (plus some new ones)
 - Cross-platform support (Windows, Linux)
 - Two build options available: portable embedded-assets builds and the default directory-based assets build for easier modding
@@ -93,3 +100,5 @@ If you want to build the game yourself, follow the instructions in [docs/BUILDIN
 - **JavaScript version, Reverse-Engineered**: [gorisanson](https://github.com/gorisanson/pikachu-volleyball)
 - **MLP Sprites**:Murcia LAN Party team (2009)
 - **C++ Revamped Version**: Butakus (2025)
+- **PIK-ACHOO Volley**: (C) 2026 JUSTGAMES.ES / FELISUCO
+- **Font**: Raster Forge, by GGBotNet (CC0)

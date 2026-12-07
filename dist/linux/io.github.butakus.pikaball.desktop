@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Pikaball
-Comment=Pikachu Volleyball - Revamped Murcia LAN Party Edition
+Name=PIK-ACHOO Volley
+Comment=PIK-ACHOO Volley, based on Pikachu Volleyball - Revamped Murcia LAN Party Edition
 Exec=pikaball_revamped
 Icon=io.github.butakus.pikaball
 Terminal=false
