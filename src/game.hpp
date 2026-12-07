@@ -20,6 +20,7 @@
 #include "view/controls_view.hpp"
 #include "sdl_system.hpp"
 #include "key_bindings.hpp"
+#include "settings.hpp"
 
 #include <pikaball/controller/player_controller.hpp>
 #include <pikaball/match.hpp>
@@ -32,7 +33,7 @@ class Game {
 public:
   /**
    * @param net_config Settings to host or join a network game. Empty for a local game.
-   * @param fullscreen Start in fullscreen (F11 switches it during the game)
+   * @param fullscreen Start in fullscreen, even if the settings say window (F11 switches it during the game)
    */
   explicit Game(const std::optional<net::NetConfig>& net_config = std::nullopt, bool fullscreen = false);
   ~Game();
@@ -119,6 +120,8 @@ private:
   SpeedOptionSelection speed_opt_select_ {SpeedOptionSelection::Medium};
   PointsOptionSelection points_opt_select_ {PointsOptionSelection::Fifteen};
   OnOffSelection music_opt_select_ {OnOffSelection::On};
+  // Settings kept between runs (settings.ini)
+  Settings settings_ {load_settings()};
   // The menus music is playing (see update_menu_music)
   bool menu_music_on_ {false};
   // Points to win, from the points option
@@ -404,6 +407,8 @@ private:
   void change_game_speed(SpeedOptionSelection speed);
   void change_win_score(PointsOptionSelection win_points);
   void change_music(OnOffSelection music);
+  /** Switch between a window and fullscreen, and keep it for the next run */
+  void set_fullscreen(bool fullscreen);
 
   /** @return The frames per second of a speed option */
   static unsigned int fps_for(SpeedOptionSelection speed);

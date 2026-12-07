@@ -54,6 +54,9 @@ static constexpr char str_10_pts [] = "10";
 static constexpr char str_15_pts [] = "15";
 static constexpr char str_opt_leave [] = "Salir";
 static constexpr char str_opt_controls [] = "Controles";
+static constexpr char str_opt_screen [] = "Pantalla";
+static constexpr char str_window [] = "Ventana";
+static constexpr char str_fullscreen [] = "Completa";
 
 // Controls menu
 static constexpr char str_ctl_title [] = "Controles";

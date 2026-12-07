@@ -294,7 +294,7 @@ public:
 
     // Create option items
     auto speed_options = std::make_unique<OptionItemList>(
-      renderer_, text_font_, txt::str_opt_speed, background_dst.y + 62
+      renderer_, text_font_, txt::str_opt_speed, background_dst.y + 54
     );
     speed_options->add_option(txt::str_slow);
     speed_options->add_option(txt::str_medium);
@@ -302,7 +302,7 @@ public:
     speed_option_ = std::move(speed_options);
 
     auto points_options = std::make_unique<OptionItemList>(
-      renderer_, text_font_, txt::str_opt_points, background_dst.y + 117
+      renderer_, text_font_, txt::str_opt_points, background_dst.y + 102
     );
     points_options->add_option(txt::str_5_pts);
     points_options->add_option(txt::str_10_pts);
@@ -310,17 +310,24 @@ public:
     points_option_ = std::move(points_options);
 
     auto music_options = std::make_unique<OptionItemList>(
-      renderer_, text_font_, txt::str_opt_music, background_dst.y + 172
+      renderer_, text_font_, txt::str_opt_music, background_dst.y + 150
     );
     music_options->add_option(txt::str_on);
     music_options->add_option(txt::str_off);
     music_option_ = std::move(music_options);
 
+    auto screen_options = std::make_unique<OptionItemList>(
+      renderer_, text_font_, txt::str_opt_screen, background_dst.y + 198
+    );
+    screen_options->add_option(txt::str_window);
+    screen_options->add_option(txt::str_fullscreen);
+    screen_option_ = std::move(screen_options);
+
     controls_option_ = std::make_unique<OptionItemAction>(
-      renderer_, text_font_, txt::str_opt_controls, background_dst.y + 228
+      renderer_, text_font_, txt::str_opt_controls, background_dst.y + 248
     );
     leave_option_ = std::make_unique<OptionItemAction>(
-      renderer_, text_font_, txt::str_opt_leave, background_dst.y + 258
+      renderer_, text_font_, txt::str_opt_leave, background_dst.y + 270
     );
 
     start();
@@ -355,6 +362,10 @@ public:
    * Lock the speed and points rows
    * @param settings_locked True if the speed and points can't be changed (they're the host's in a network game)
    */
+  void select_screen(const ScreenOptionSelection selection) {
+    screen_option_->select_opt_value(static_cast<int>(selection));
+  }
+
   void set_settings_locked(const bool settings_locked) {
     speed_option_->set_locked(settings_locked);
     points_option_->set_locked(settings_locked);
@@ -391,6 +402,7 @@ public:
     speed_option_->render();
     points_option_->render();
     music_option_->render();
+    screen_option_->render();
     controls_option_->render();
     if (leave_shown_) {
       leave_option_->render();
@@ -418,6 +430,7 @@ private:
   std::unique_ptr<OptionItem> speed_option_;
   std::unique_ptr<OptionItem> points_option_;
   std::unique_ptr<OptionItem> music_option_;
+  std::unique_ptr<OptionItem> screen_option_;
   std::unique_ptr<OptionItem> controls_option_;
   std::unique_ptr<OptionItem> leave_option_;
   OptionMenuSelection selection_ = OptionMenuSelection::Speed;
@@ -429,6 +442,7 @@ private:
       case OptionMenuSelection::Speed:  return *speed_option_;
       case OptionMenuSelection::Points: return *points_option_;
       case OptionMenuSelection::Music:  return *music_option_;
+      case OptionMenuSelection::Screen: return *screen_option_;
       case OptionMenuSelection::Controls: return *controls_option_;
       case OptionMenuSelection::Leave:  return *leave_option_;
     }

@@ -69,7 +69,7 @@ constexpr bool is_address_char(const char c) {
 
 
 Game::Game(const std::optional<net::NetConfig>& net_config, const bool fullscreen) {
-  if (fullscreen) {
+  if (fullscreen || settings_.fullscreen) {
     sdl_sys_.set_fullscreen(true);
   }
   intro_view_ = std::make_unique<view::IntroView>(
@@ -305,7 +305,7 @@ TickInput Game::compile_events() {
         }
         if (key == keys::fullscreen_toggle) {
           // Local only, like the stats: it's not part of the simulation input
-          sdl_sys_.set_fullscreen(!sdl_sys_.is_fullscreen());
+          set_fullscreen(!sdl_sys_.is_fullscreen());
           continue;
         }
         if (key == keys::erase) {
@@ -1247,6 +1247,7 @@ void Game::menu_options_state() {
       }
       break;
     case OptionMenuSelection::Music:
+    case OptionMenuSelection::Screen:
     case OptionMenuSelection::Controls:
     case OptionMenuSelection::Leave:
       break;
@@ -1254,6 +1255,15 @@ void Game::menu_options_state() {
   }
   if (value_delta != 0 && option_menu_select_ == OptionMenuSelection::Music) {
     change_music(step_option(music_opt_select_, value_delta));
+  }
+  // The screen is local: it can be changed in a network game too
+  const ScreenOptionSelection screen =
+    sdl_sys_.is_fullscreen() ? ScreenOptionSelection::Fullscreen : ScreenOptionSelection::Window;
+  if (value_delta != 0 && option_menu_select_ == OptionMenuSelection::Screen) {
+    const ScreenOptionSelection new_screen = step_option(screen, value_delta);
+    if (new_screen != screen) {
+      set_fullscreen(new_screen == ScreenOptionSelection::Fullscreen);
+    }
   }
   // Enter on Controls opens the controls menu
   if (option_menu_select_ == OptionMenuSelection::Controls && menu_input_.enter) {
@@ -1287,6 +1297,8 @@ void Game::menu_options_state() {
   options_view_->select_speed(speed_opt_select_);
   options_view_->select_points(points_opt_select_);
   options_view_->select_music(music_opt_select_);
+  options_view_->select_screen(
+    sdl_sys_.is_fullscreen() ? ScreenOptionSelection::Fullscreen : ScreenOptionSelection::Window);
 
   options_view_->render();
 }
@@ -1453,6 +1465,13 @@ void Game::change_win_score(const PointsOptionSelection win_points) {
   if (match_) {
     match_->set_win_score(win_score_);
   }
+}
+
+void Game::set_fullscreen(const bool fullscreen) {
+  sdl_sys_.set_fullscreen(fullscreen);
+  // The one asked for: the window may take a moment to change (on Wayland, for one)
+  settings_.fullscreen = fullscreen;
+  save_settings(settings_);
 }
 
 void Game::change_music(const OnOffSelection music) {

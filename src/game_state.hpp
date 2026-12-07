@@ -46,10 +46,17 @@ enum class OptionMenuSelection {
   Speed = 0,
   Points = 1,
   Music = 2,
-  Controls = 3,  // Opens the controls menu
-  Leave = 4,  // In a match only
+  Screen = 3,  // Window or fullscreen
+  Controls = 4,  // Opens the controls menu
+  Leave = 5,  // In a match only
 };
-template <> inline constexpr int option_count<OptionMenuSelection> = 5;
+template <> inline constexpr int option_count<OptionMenuSelection> = 6;
+
+enum class ScreenOptionSelection {
+  Window = 0,
+  Fullscreen = 1,
+};
+template <> inline constexpr int option_count<ScreenOptionSelection> = 2;
 
 enum class SpeedOptionSelection {
   Slow = 0,

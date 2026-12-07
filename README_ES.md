@@ -31,8 +31,8 @@ JUSTGAMES.ES / FELISUCO a partir de [Pikachu Volley - Revamped Edition](https://
   Arcade", en dos versiones, y "Volleyball Rally"), una de ellas elegida al azar al empezar cada partida.
 * **Menús dibujados con una fuente** en lugar de imágenes, nítidos a cualquier resolución, con el nuevo título
   **PIK-ACHOO Volley**.
-* **Config**, **Créditos** y **Salir** en el menú principal. Config abre el menú de opciones (velocidad, puntos y
-  música), igual que **Esc**.
+* **Config**, **Créditos** y **Salir** en el menú principal. Config abre el menú de opciones (velocidad, puntos,
+  música, pantalla completa o ventana, y controles), igual que **Esc**.
 * **Intro de JustGames**: el juego arranca con el logo de [JustGames](https://www.justgames.es), antes de la pantalla
   de inicio original.
 * **Limones en el menú principal**: el fondo es un damero del pikachu sentado y un limón en pixel art.
@@ -124,7 +124,9 @@ flatpak run io.github.butakus.pikaball
 * Los controles de ambos jugadores (teclado o mando) se pueden usar para navegar por los menús.
 * La tecla **Esc** pausa el juego y abre un menú para cambiar las opciones del juego (velocidad, puntos y música). En el menú principal también lo abre **Config**.
 * La tecla **F3** alterna un pequeño panel que muestra los FPS actuales, y el ping en una partida en red.
-* La tecla **F11** cambia entre ventana y pantalla completa. Ejecuta el juego con `--fullscreen` para empezar en pantalla completa.
+* La tecla **F11** cambia entre ventana y pantalla completa, igual que **Pantalla** (Ventana / Completa) en el menú de
+  opciones. El juego lo recuerda: la próxima vez arranca como lo dejaste (en `settings.ini`, junto a `controls.ini`).
+  Ejecuta el juego con `--fullscreen` para empezar en pantalla completa de todos modos.
   El juego mantiene sus proporciones originales: en una pantalla panorámica (16:9) quedan bandas negras a los lados.
 
 ## Compilación (Build)

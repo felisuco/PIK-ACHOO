@@ -31,7 +31,7 @@ JUSTGAMES.ES / FELISUCO on top of [Pikachu Volley - Revamped Edition](https://gi
   versions, and "Volleyball Rally"), one of them chosen at random at the start of each match.
 - **Menus drawn with a font** instead of pictures, sharp at any resolution, with the new **PIK-ACHOO Volley** title.
 - **Config**, **Credits** (Créditos) and **Exit** (Salir) in the main menu. Config opens the options menu (speed,
-  points and music), the same as **Esc**.
+  points, music, fullscreen or window, and controls), the same as **Esc**.
 - **JustGames intro**: the game starts with the [JustGames](https://www.justgames.es) logo, before the original
   intro screen.
 - **Lemons in the main menu**: the background is a checkerboard of the sitting pikachu and a pixel-art lemon.
@@ -111,7 +111,9 @@ You can launch the game by clicking on the icon, or by running this in the termi
 - Both left and right player controls (keyboard or gamepad) can be used to navigate the menus.
 - The **Esc** key pauses the game and opens a menu to change the game options (speed, points, and music). In the main menu, **Config** opens it too.
 - The **F3** key toggles a small panel that displays the current FPS, and the ping in a network game.
-- The **F11** key switches between a window and fullscreen. Run the game with `--fullscreen` to start in fullscreen.
+- The **F11** key switches between a window and fullscreen, and so does **Pantalla** (Ventana / Completa) in the
+  options menu. The game remembers it: it starts the next time as you left it (in `settings.ini`, next to
+  `controls.ini`). Run the game with `--fullscreen` to start in fullscreen anyway.
   The game keeps its original proportions: on a wide (16:9) screen there are black bars at the sides.
 
 ## Build
