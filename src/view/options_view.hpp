@@ -336,6 +336,7 @@ public:
     language_options->add_option(txt::str_lang_en);
     language_options->add_option(txt::str_lang_ja);
     language_options->add_option(txt::str_lang_ko);
+    language_options->add_option(txt::str_lang_zh);
     language_option_ = std::move(language_options);
 
     controls_option_ = std::make_unique<OptionItemAction>(

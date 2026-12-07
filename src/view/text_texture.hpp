@@ -1,6 +1,7 @@
 #ifndef PIKA_TEXT_TEXTURE_HPP
 #define PIKA_TEXT_TEXTURE_HPP
 
+#include <array>
 #include <string>
 
 #include "SDL3/SDL_render.h"
@@ -53,7 +54,7 @@ constexpr SDL_Color text_color_tournament_outline {0, 0, 140, 255};
  * The fallback font of the text font (the Japanese and Korean characters), set by the SDL system. SDL_ttf draws the outline of
  * a font's fallback only if the fallback has it too, so render_outlined_text_texture sets it on both.
  */
-inline TTF_Font* text_fallback_font {nullptr};
+inline std::array<TTF_Font*, 2> text_fallback_fonts {};
 
 /**
  * Render a text with an outline (like the original menu messages: yellow letters with a red border) into a new
@@ -75,13 +76,17 @@ inline TTF_Font* text_fallback_font {nullptr};
   // outline setting back afterwards.
   const int previous_outline = TTF_GetFontOutline(text_font);
   TTF_SetFontOutline(text_font, outline_px);
-  if (text_fallback_font != nullptr) {
-    TTF_SetFontOutline(text_fallback_font, outline_px);
+  for (TTF_Font* fallback : text_fallback_fonts) {
+    if (fallback != nullptr) {
+      TTF_SetFontOutline(fallback, outline_px);
+    }
   }
   SDL_Surface* back = TTF_RenderText_Blended(text_font, text.c_str(), 0, outline_color);
   TTF_SetFontOutline(text_font, previous_outline);
-  if (text_fallback_font != nullptr) {
-    TTF_SetFontOutline(text_fallback_font, previous_outline);
+  for (TTF_Font* fallback : text_fallback_fonts) {
+    if (fallback != nullptr) {
+      TTF_SetFontOutline(fallback, previous_outline);
+    }
   }
   SDL_Surface* front = TTF_RenderText_Blended(text_font, text.c_str(), 0, fill_color);
   if (back != nullptr && front != nullptr) {

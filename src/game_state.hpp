@@ -61,8 +61,9 @@ enum class LanguageOptionSelection {
   En = 1,
   Ja = 2,
   Ko = 3,
+  Zh = 4,
 };
-template <> inline constexpr int option_count<LanguageOptionSelection> = 4;
+template <> inline constexpr int option_count<LanguageOptionSelection> = 5;
 
 enum class ScreenOptionSelection {
   Window = 0,

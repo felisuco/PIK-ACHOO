@@ -92,6 +92,7 @@ Game::Game(const std::optional<net::NetConfig>& net_config, const bool fullscree
     sdl_sys_.set_fullscreen(true);
   }
   txt::language = settings_.language.value_or(system_language());
+  sdl_sys_.set_chinese_font_first(txt::language == txt::Language::Zh);
   intro_view_ = std::make_unique<view::IntroView>(sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(),
     sdl_sys_.get_font(), sdl_sys_.get_justgames_logo(), sdl_sys_.get_ctm_logo());
   volley_view_ = std::make_unique<view::VolleyView>(
@@ -1614,6 +1615,7 @@ void Game::create_text_views() {
 
 void Game::change_language(const txt::Language language) {
   txt::language = language;
+  sdl_sys_.set_chinese_font_first(language == txt::Language::Zh);
   settings_.language = language;
   save_settings(settings_);
   create_text_views();
