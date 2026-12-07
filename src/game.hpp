@@ -17,6 +17,7 @@
 #include "view/message_view.hpp"
 #include "view/network_menu_view.hpp"
 #include "view/credits_view.hpp"
+#include "view/controls_view.hpp"
 #include "sdl_system.hpp"
 #include "key_bindings.hpp"
 
@@ -85,6 +86,14 @@ private:
   std::unique_ptr<view::MessageView> message_view_ {nullptr};
   std::unique_ptr<view::NetworkMenuView> network_menu_view_ {nullptr};
   std::unique_ptr<view::CreditsView> credits_view_ {nullptr};
+  std::unique_ptr<view::ControlsView> controls_view_ {nullptr};
+  // Controls menu (over the options menu): open, its selected row, the player whose keys it shows, and whether it
+  // waits for a new key (captured_key_ gets the next key pressed, see compile_events)
+  bool controls_menu_open_ {false};
+  std::size_t controls_row_ {view::ControlsView::player_row};
+  bool controls_left_player_ {true};
+  bool capturing_key_ {false};
+  std::optional<SDL_Scancode> captured_key_ {};
 
   // Frame rate management
   unsigned int target_fps_ {25}; // Possible speeds are 20 / 25 / 30 fps
@@ -376,6 +385,8 @@ private:
   void menu_state();
   /** Control the game's logic for the Options Menu state */
   void menu_options_state();
+  /** The controls menu: choose the keys of each player, or reset them. Esc goes back to the options menu. */
+  void controls_menu_state();
   /**
    * Play the menus music in the intro and the main / network menus (if the music option is on), and stop it
    * (fading out) when a match starts or the option is turned off

@@ -53,6 +53,24 @@ static constexpr char str_5_pts [] = "5";
 static constexpr char str_10_pts [] = "10";
 static constexpr char str_15_pts [] = "15";
 static constexpr char str_opt_leave [] = "Salir";
+static constexpr char str_opt_controls [] = "Controles";
+
+// Controls menu
+static constexpr char str_ctl_title [] = "Controles";
+static constexpr char str_ctl_player [] = "Jugador";
+static constexpr char str_ctl_left_player [] = "Izquierdo";
+static constexpr char str_ctl_right_player [] = "Derecho";
+static constexpr char str_ctl_left [] = "Izquierda";
+static constexpr char str_ctl_right [] = "Derecha";
+static constexpr char str_ctl_up [] = "Arriba";
+static constexpr char str_ctl_down [] = "Abajo";
+static constexpr char str_ctl_hit [] = "Golpe";
+static constexpr char str_ctl_hit_alt [] = "Golpe 2";
+static constexpr char str_ctl_reset [] = "Restablecer";
+static constexpr char str_ctl_press_key [] = "Pulsa una tecla";
+static constexpr char str_ctl_no_key [] = "Ninguna";
+static constexpr char str_ctl_help [] = "Enter: cambiar   Esc: volver";
+static constexpr char str_ctl_help_capture [] = "Pulsa la tecla nueva   Esc: cancelar";
 
 // Network game messages
 static constexpr char str_net_waiting [] = "Esperando a otro jugador";
