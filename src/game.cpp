@@ -73,9 +73,10 @@ Game::Game(const std::optional<net::NetConfig>& net_config, const bool fullscree
     sdl_sys_.set_fullscreen(true);
   }
   intro_view_ = std::make_unique<view::IntroView>(
-    sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet());
+    sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(), sdl_sys_.get_justgames_logo());
   menu_view_ = std::make_unique<view::MenuView>(
-    sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(), sdl_sys_.get_font(), side_hint_text(key_bindings_));
+    sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(), sdl_sys_.get_font(), side_hint_text(key_bindings_),
+    sdl_sys_.get_lemon_tile());
   controls_view_ = std::make_unique<view::ControlsView>(
     sdl_sys_.get_renderer(), sdl_sys_.get_sprite_sheet(), sdl_sys_.get_font());
   credits_view_ = std::make_unique<view::CreditsView>(

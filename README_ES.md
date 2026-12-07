@@ -33,6 +33,9 @@ JUSTGAMES.ES / FELISUCO a partir de [Pikachu Volley - Revamped Edition](https://
   **PIK-ACHOO Volley**.
 * **Config**, **Créditos** y **Salir** en el menú principal. Config abre el menú de opciones (velocidad, puntos y
   música), igual que **Esc**.
+* **Intro de JustGames**: el juego arranca con el logo de [JustGames](https://www.justgames.es), antes de la pantalla
+  de inicio original.
+* **Limones en el menú principal**: el fondo es un damero del pikachu sentado y un limón en pixel art.
 * **Aviso del lado**: con **1 Jugador** marcado, el menú muestra qué tecla juega en cada lado (con tus teclas).
 
 La Revamped Edition en la que se basa incluye:

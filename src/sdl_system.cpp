@@ -124,10 +124,29 @@ void SDLSystem::load_sprite_sheet() {
   SDL_SetTextureScaleMode(sprite_sheet_.get(), SDL_SCALEMODE_NEAREST);
   // Release the temporary surface object
   SDL_DestroySurface(sprites_surface);
+
+  // The lemon of the menu background, pixel art like the sprites. Without it, the background is all pikachus.
+  if (SDL_Surface* lemon_surface = SDL_LoadPNG_IO(load_resource(lemon_tile_filename), true)) {
+    lemon_tile_.reset(SDL_CreateTextureFromSurface(renderer_.get(), lemon_surface));
+    SDL_SetTextureScaleMode(lemon_tile_.get(), SDL_SCALEMODE_NEAREST);
+    SDL_DestroySurface(lemon_surface);
+  } else {
+    SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Could not load '%s': %s", lemon_tile_filename, SDL_GetError());
+  }
+
+  // The JustGames logo: if it can't be loaded, the intro goes without it
+  if (SDL_Surface* logo_surface = SDL_LoadPNG_IO(load_resource(justgames_logo_filename), true)) {
+    justgames_logo_.reset(SDL_CreateTextureFromSurface(renderer_.get(), logo_surface));
+    SDL_DestroySurface(logo_surface);
+  } else {
+    SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Could not load '%s': %s", justgames_logo_filename, SDL_GetError());
+  }
 }
 
 void SDLSystem::shutdown() noexcept {
   // Reverse creation order
+  lemon_tile_.reset();
+  justgames_logo_.reset();
   sprite_sheet_.reset();
   text_font_.reset();
   sound_.reset();

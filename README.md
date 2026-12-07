@@ -32,6 +32,9 @@ JUSTGAMES.ES / FELISUCO on top of [Pikachu Volley - Revamped Edition](https://gi
 - **Menus drawn with a font** instead of pictures, sharp at any resolution, with the new **PIK-ACHOO Volley** title.
 - **Config**, **Credits** (Créditos) and **Exit** (Salir) in the main menu. Config opens the options menu (speed,
   points and music), the same as **Esc**.
+- **JustGames intro**: the game starts with the [JustGames](https://www.justgames.es) logo, before the original
+  intro screen.
+- **Lemons in the main menu**: the background is a checkerboard of the sitting pikachu and a pixel-art lemon.
 - **Side hint**: with **1 Jugador** selected, the menu shows which key plays on each side (with your keys).
 
 The Revamped Edition it is based on features:

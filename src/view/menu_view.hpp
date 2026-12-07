@@ -33,8 +33,9 @@ public:
    * @param side_hint Line shown under the rows while "1 Jugador" is selected: which key picks each side
    */
   explicit MenuView(SDL_Renderer* renderer, SDL_Texture* sprite_sheet, TTF_Font* text_font,
-                    const std::string& side_hint) :
-    View(renderer, sprite_sheet)
+                    const std::string& side_hint, SDL_Texture* lemon_tile = nullptr) :
+    View(renderer, sprite_sheet),
+    lemon_tile_(lemon_tile)
   {
     if (renderer_ == nullptr || text_font == nullptr) {
       return;
@@ -137,6 +138,8 @@ private:
   SDL_Texture_ptr tournament_top_ {nullptr, SDL_DestroyTexture};
   SDL_Texture_ptr tournament_bottom_ {nullptr, SDL_DestroyTexture};
   TTF_Font* text_font_ {nullptr};
+  // Lemon tile of the background (not owned; null: only pikachus)
+  SDL_Texture* lemon_tile_ {nullptr};
   // Which key picks each side in single player (empty if no key is bound)
   SDL_Texture_ptr side_hint_ {nullptr, SDL_DestroyTexture};
   // The game mode rows (text), one per MenuPlayerSelection
@@ -369,8 +372,14 @@ private:
         dst.x = i * sprite_width;
         dst.y = j * sprite_height;
         SDL_RectToFRect(&dst, &f_dst);
-        SDL_RenderTexture(
-          renderer_, sprite_sheet_, &sprite::sitting_pikachu, &f_dst);
+        // A checkerboard of pikachus and lemons. Moving one tile diagonally keeps it the same, so the scroll
+        // (diagonal, wrapping every tile) has no jumps.
+        if (lemon_tile_ != nullptr && (i + j) % 2 == 1) {
+          SDL_RenderTexture(renderer_, lemon_tile_, nullptr, &f_dst);
+        } else {
+          SDL_RenderTexture(
+            renderer_, sprite_sheet_, &sprite::sitting_pikachu, &f_dst);
+        }
       }
     }
 

@@ -11,8 +11,10 @@ namespace pika::view {
 class IntroView final : public View {
 
 public:
-// Total number of frames to render the intro
-constexpr static unsigned int max_frames = 165;
+// First screen: the JustGames logo (fade in, shown, fade out)
+constexpr static unsigned int logo_frames = 110;
+// Total number of frames to render the intro: the logo, then the original screen (165 frames)
+constexpr static unsigned int max_frames = logo_frames + 165;
 
 private:
 // Fixed sprite positions
@@ -36,8 +38,9 @@ public:
   IntroView &operator=(IntroView const&) = delete;
   IntroView &operator=(IntroView &&) = delete;
 
-  explicit IntroView(SDL_Renderer* renderer, SDL_Texture* sprite_sheet) :
-    View(renderer, sprite_sheet)
+  explicit IntroView(SDL_Renderer* renderer, SDL_Texture* sprite_sheet, SDL_Texture* justgames_logo) :
+    View(renderer, sprite_sheet),
+    justgames_logo_(justgames_logo)
   {}
 
   /** Render the intro messages and the fade in/out effects */
@@ -50,6 +53,27 @@ public:
     SDL_SetRenderDrawColor(renderer_, 0x00, 0x00, 0x00, 0xFF);
     SDL_RenderClear(renderer_);
 
+    // First, the JustGames logo (if it could be loaded)
+    if (justgames_logo_ != nullptr && frame_counter < logo_frames) {
+      constexpr float logo_w = 300;
+      const float logo_h = logo_w * static_cast<float>(justgames_logo_->h) / static_cast<float>(justgames_logo_->w);
+      const SDL_FRect logo_dst {
+        .x = screen_h_width - logo_w / 2,
+        .y = screen_h_height - logo_h / 2,
+        .w = logo_w,
+        .h = logo_h,
+      };
+      SDL_RenderTexture(renderer_, justgames_logo_, nullptr, &logo_dst);
+      if (frame_counter <= 25) {
+        fade_in(1.0f / 25);
+      } else if (frame_counter > logo_frames - 25) {
+        fade_out(1.0f / 25);
+      }
+      return;
+    }
+    // Then the original screen, with its own timing
+    const unsigned int frame = justgames_logo_ != nullptr ? frame_counter - logo_frames : frame_counter;
+
     // Render intro sprites
     SDL_RenderTexture(
       renderer_, sprite_sheet_, &sprite::msg_sachisoft, &sachi_dst);
@@ -57,13 +81,17 @@ public:
       renderer_, sprite_sheet_, &sprite::msg_init_mark_mlp, &mlp_dst);
 
     // Apply fade-in and fade-out effects
-    if (frame_counter <= 25) {
+    if (frame <= 25) {
       fade_in(1.0f / 25);
     }
-    else if (frame_counter > 100) {
+    else if (frame > 100) {
       fade_out(1.0f / 25);
     }
   }
+
+private:
+  // Not owned (the SDL system owns it). Null if it couldn't be loaded.
+  SDL_Texture* justgames_logo_ {nullptr};
 };
 
 } // namespace pika::view
