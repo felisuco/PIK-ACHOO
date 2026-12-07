@@ -55,6 +55,8 @@ target_link_libraries(${PROJECT_NAME} PRIVATE pika_warnings)
 target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_23)
 target_compile_definitions(${PROJECT_NAME} PRIVATE
         $<$<CONFIG:Debug>:-DPIKA_DEBUG>
+        # The version, shown in the main menu (from the project() of the top CMakeLists.txt)
+        PIKA_VERSION="${PROJECT_VERSION}"
 )
 
 if (PIKA_EMBED_ASSETS)

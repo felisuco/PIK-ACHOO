@@ -18,6 +18,13 @@ static constexpr std::uint64_t ns_per_second = 1000000000;
 
 
 // Texts of the game, in Spanish, English, Japanese and Korean
+// The game's version (from CMake), shown in the main menu
+#ifdef PIKA_VERSION
+inline constexpr char version[] = "v" PIKA_VERSION;
+#else
+inline constexpr char version[] = "dev";
+#endif
+
 namespace txt {
 
 /** Languages of the texts. The game starts in the system's language (Spanish if it isn't one of these). */
